@@ -1,4 +1,4 @@
-﻿<#
+<#
 ========================================================================================
  APLICACIÓN DE ESCRITORIO CORPORATIVA: GESTIÓN ACTIVE DIRECTORY
  Empresa: Aliar S.A. (aliar.com.co)
@@ -121,6 +121,11 @@ if (Test-Path $jsonPath) {
                     if ($nameKey -and (-not $global:UserLookupByName.ContainsKey($nameKey))) {
                         $global:UserLookupByName.Add($nameKey, $userObj)
                     }
+                    $strippedName = ($u.n -replace '\s*-\s*[A-Za-z0-9_]+\s*$', '').Trim()
+                    $strippedKey = Clean-Text $strippedName
+                    if ($strippedKey -and (-not $global:UserLookupByName.ContainsKey($strippedKey))) {
+                        $global:UserLookupByName.Add($strippedKey, $userObj)
+                    }
                 }
             }
         }
@@ -130,54 +135,39 @@ if (Test-Path $jsonPath) {
 } else {
 }
 
-# Unidades Organizativas (OU) y Sedes Oficiales de Active Directory (Ruta: USUARIOS en aliar.com.co)
+# Unidades Organizativas (OU) y Sedes Oficiales Reales de Active Directory (Ruta: OU=USUARIOS,OU=E_ALIAR,DC=aliar,DC=com,DC=co)
+$global:UsuariosBaseOU = "OU=USUARIOS,OU=E_ALIAR,DC=aliar,DC=com,DC=co"
 $global:SedesConfig = @(
-    # CUNDINAMARCA / BOGOTA
-    [PSCustomObject]@{ OU = "AL_CUN_PL_ENGATIVA";         Code = "CUN_PLENG";  Label = "AL_CUN_PL_ENGATIVA - Planta Engativa (Bogota)" }
-    [PSCustomObject]@{ OU = "AL_CUN_PL_GUADALUPE";        Code = "CUN_PLGUA";  Label = "AL_CUN_PL_GUADALUPE - Planta Guadalupe (Cundinamarca)" }
-    [PSCustomObject]@{ OU = "AL_CUN_DIST_BOGOTA";         Code = "CUN_DISBOG"; Label = "AL_CUN_DIST_BOGOTA - Distribucion Bogota" }
-    [PSCustomObject]@{ OU = "AL_CUN_DIST_PALOQUEMAO";     Code = "CUN_DISPLQ"; Label = "AL_CUN_DIST_PALOQUEMAO - Distribucion Paloquemao" }
-    [PSCustomObject]@{ OU = "AL_CUN_ADMON_BOGOTA";        Code = "CUN_ADM";    Label = "AL_CUN_ADMON_BOGOTA - Administracion Bogota" }
-    [PSCustomObject]@{ OU = "AL_CUN_PV_CUNDINAMARCA";     Code = "CUN_PV";     Label = "AL_CUN_PV_CUNDINAMARCA - Puntos de Venta Cundinamarca" }
-    
-    # META / PUERTO GAITAN / VILLAVICENCIO
-    [PSCustomObject]@{ OU = "AL_MET_FRIGORIFICO";         Code = "MET_FRIG";   Label = "AL_MET_FRIGORIFICO - Planta Frigorifico (Puerto Gaitan)" }
-    [PSCustomObject]@{ OU = "AL_MET_PL_AGROINDUSTRIALES"; Code = "MET_PLAGR";  Label = "AL_MET_PL_AGROINDUSTRIALES - Planta Alimentos Concentrados" }
-    [PSCustomObject]@{ OU = "AL_MET_PORCICULTURA";        Code = "MET_PORCI";  Label = "AL_MET_PORCICULTURA - Granjas Porcicultura (La Fazenda)" }
-    [PSCustomObject]@{ OU = "AL_MET_AGRICULTURA";         Code = "MET_AGRI";   Label = "AL_MET_AGRICULTURA - Agricultura y Granos (Puerto Gaitan)" }
-    [PSCustomObject]@{ OU = "AL_MET_GANADERIA";           Code = "MET_GAN";    Label = "AL_MET_GANADERIA - Ganaderia (Meta)" }
-    [PSCustomObject]@{ OU = "AL_MET_TALLERES_AGR";        Code = "MET_TALLER"; Label = "AL_MET_TALLERES_AGR - Talleres Agricolas y Maquinaria" }
-    [PSCustomObject]@{ OU = "AL_MET_MANT_PLANTAS";        Code = "MET_MANT";   Label = "AL_MET_MANT_PLANTAS - Mantenimiento Plantas (Meta)" }
-    [PSCustomObject]@{ OU = "AL_MET_OBRAS_CIVILES";       Code = "MET_OBRAS";  Label = "AL_MET_OBRAS_CIVILES - Obras Civiles y Construccion (Meta)" }
-    [PSCustomObject]@{ OU = "AL_MET_ADMON_FINCAS";        Code = "MET_ADM";    Label = "AL_MET_ADMON_FINCAS - Administracion Fincas (Gaitan/Vcio)" }
-    [PSCustomObject]@{ OU = "AL_MET_DIST_VILLAVICENCIO";  Code = "MET_DISVIL"; Label = "AL_MET_DIST_VILLAVICENCIO - Distribucion Villavicencio" }
-    [PSCustomObject]@{ OU = "AL_MET_PV_META";             Code = "MET_PV";     Label = "AL_MET_PV_META - Puntos de Venta Meta y Llanos" }
-    
-    # SANTANDER / BUCARAMANGA / PIEDECUESTA
-    [PSCustomObject]@{ OU = "AL_SAN_OFICINA_PPAL";        Code = "SAN_OFPP";   Label = "AL_SAN_OFICINA_PPAL - Oficina Principal Piedecuesta" }
-    [PSCustomObject]@{ OU = "AL_SAN_DIST_BMANGA";         Code = "SAN_DISBGA"; Label = "AL_SAN_DIST_BMANGA - Distribucion Bucaramanga" }
-    [PSCustomObject]@{ OU = "AL_SAN_PV_SANTANDER";        Code = "SAN_PV";     Label = "AL_SAN_PV_SANTANDER - Puntos de Venta Santander" }
-    
-    # ANTIOQUIA / MEDELLIN
-    [PSCustomObject]@{ OU = "AL_ANT_DIST_MEDELLIN";       Code = "ANT_DISMED"; Label = "AL_ANT_DIST_MEDELLIN - Distribucion Medellin" }
-    [PSCustomObject]@{ OU = "AL_ANT_PV_ANTIOQUIA";        Code = "ANT_PV";     Label = "AL_ANT_PV_ANTIOQUIA - Puntos de Venta Antioquia" }
-    
-    # ATLANTICO / BARRANQUILLA
-    [PSCustomObject]@{ OU = "AL_ATL_DIST_BARRANQUILLA";   Code = "ATL_DISBQA"; Label = "AL_ATL_DIST_BARRANQUILLA - Distribucion Barranquilla" }
-    [PSCustomObject]@{ OU = "AL_ATL_PV_ATLANTICO";        Code = "ATL_PV";     Label = "AL_ATL_PV_ATLANTICO - Puntos de Venta Atlantico" }
-    
-    # OTROS PUNTOS DE VENTA Y REGIONALES
-    [PSCustomObject]@{ OU = "AL_CES_PV_CESAR";            Code = "CES_PV";     Label = "AL_CES_PV_CESAR - Puntos de Venta Cesar (Valledupar)" }
-    [PSCustomObject]@{ OU = "AL_CAS_PV_CASANARE";         Code = "CAS_PV";     Label = "AL_CAS_PV_CASANARE - Puntos de Venta Casanare (Yopal/Villanueva)" }
-    [PSCustomObject]@{ OU = "AL_BOL_PV_BOLIVAR";          Code = "BOL_PV";     Label = "AL_BOL_PV_BOLIVAR - Puntos de Venta Bolivar (Cartagena)" }
-    [PSCustomObject]@{ OU = "AL_VIC_ADMON_FINCAS";        Code = "VIC_ADMON";  Label = "AL_VIC_ADMON_FINCAS - Administracion Fincas (Vichada)" }
-    
-    # ESPECIALES / EXTERNOS / PRACTICANTES
-    [PSCustomObject]@{ OU = "AL_PRACTICANTES";            Code = "PRACTICANTE"; Label = "AL_PRACTICANTES - Practicantes y Aprendices SENA" }
-    [PSCustomObject]@{ OU = "AL_ESPECIALES";              Code = "ESPECIALES";  Label = "AL_ESPECIALES - Cuentas Especiales / Genericas" }
-    [PSCustomObject]@{ OU = "AL_EXTERNOS";                Code = "EXTERNOS";    Label = "AL_EXTERNOS - Personal Externo / Contratistas" }
-    [PSCustomObject]@{ OU = "AL_NEXO";                    Code = "NEXO";        Label = "AL_NEXO - Nexo" }
-    [PSCustomObject]@{ OU = "AL_INACTIVOS";               Code = "INACTIVOS";   Label = "AL_INACTIVOS - Inactivos / Retirados" }
+    # CUNDINAMARCA / BOGOTA (OU=CUNDINAMARCA,OU=USUARIOS,...)
+    [PSCustomObject]@{ OU = "AL_CUN_PL_ENGATIVA";         Code = "CUN_PLENG";   DN = "OU=AL_CUN_PL_ENGATIVA,OU=CUNDINAMARCA,OU=USUARIOS,OU=E_ALIAR,DC=aliar,DC=com,DC=co";         Label = "AL_CUN_PL_ENGATIVA - Planta Engativa (Bogota)" }
+    [PSCustomObject]@{ OU = "AL_CUN_PL_GUADALUPE";        Code = "CUN_PLGUA";   DN = "OU=AL_CUN_PL_GUADALUPE,OU=CUNDINAMARCA,OU=USUARIOS,OU=E_ALIAR,DC=aliar,DC=com,DC=co";        Label = "AL_CUN_PL_GUADALUPE - Planta Guadalupe (Cundinamarca)" }
+    [PSCustomObject]@{ OU = "AL_CUN_DIST_BOGOTA";         Code = "CUN_DISBOG";  DN = "OU=AL_CUN_DIST_BOGOTA,OU=CUNDINAMARCA,OU=USUARIOS,OU=E_ALIAR,DC=aliar,DC=com,DC=co";         Label = "AL_CUN_DIST_BOGOTA - Distribucion Bogota" }
+    [PSCustomObject]@{ OU = "AL_CUN_ADMON_BOGOTA";        Code = "CUN_ADM";     DN = "OU=AL_CUN_ADMON_BOGOTA,OU=CUNDINAMARCA,OU=USUARIOS,OU=E_ALIAR,DC=aliar,DC=com,DC=co";        Label = "AL_CUN_ADMON_BOGOTA - Administracion Bogota" }
+
+    # META / PUERTO GAITAN / VILLAVICENCIO (OU=META,OU=USUARIOS,...)
+    [PSCustomObject]@{ OU = "AL_MET_FRIGORIFICO";         Code = "MET_FRIG";    DN = "OU=AL_MET_FRIGORIFICO,OU=META,OU=USUARIOS,OU=E_ALIAR,DC=aliar,DC=com,DC=co";                 Label = "AL_MET_FRIGORIFICO - Planta Frigorifico (Puerto Gaitan)" }
+    [PSCustomObject]@{ OU = "AL_MET_PL_AGROINDUSTRIALES"; Code = "MET_PLAGR";   DN = "OU=AL_MET_PL_AGROINDUSTRIALES,OU=META,OU=USUARIOS,OU=E_ALIAR,DC=aliar,DC=com,DC=co";         Label = "AL_MET_PL_AGROINDUSTRIALES - Planta Alimentos Concentrados" }
+    [PSCustomObject]@{ OU = "AL_MET_PORCICULTURA";        Code = "MET_PORCI";   DN = "OU=AL_MET_PORCICULTURA,OU=META,OU=USUARIOS,OU=E_ALIAR,DC=aliar,DC=com,DC=co";                Label = "AL_MET_PORCICULTURA - Granjas Porcicultura (La Fazenda)" }
+    [PSCustomObject]@{ OU = "AL_MET_AGRICULTURA";         Code = "MET_AGRI";    DN = "OU=AL_MET_AGRICULTURA,OU=META,OU=USUARIOS,OU=E_ALIAR,DC=aliar,DC=com,DC=co";                 Label = "AL_MET_AGRICULTURA - Agricultura y Granos (Puerto Gaitan)" }
+    [PSCustomObject]@{ OU = "AL_MET_GANADERIA";           Code = "MET_GAN";     DN = "OU=AL_MET_GANADERIA,OU=META,OU=USUARIOS,OU=E_ALIAR,DC=aliar,DC=com,DC=co";                   Label = "AL_MET_GANADERIA - Ganaderia (Meta)" }
+    [PSCustomObject]@{ OU = "AL_MET_TALLERES_AGR";        Code = "MET_TALLER";  DN = "OU=AL_MET_TALLERES_AGR,OU=META,OU=USUARIOS,OU=E_ALIAR,DC=aliar,DC=com,DC=co";                Label = "AL_MET_TALLERES_AGR - Talleres Agricolas y Maquinaria" }
+    [PSCustomObject]@{ OU = "AL_MET_MANT_PLANTAS";        Code = "MET_MANT";    DN = "OU=AL_MET_MANT_PLANTAS,OU=META,OU=USUARIOS,OU=E_ALIAR,DC=aliar,DC=com,DC=co";                Label = "AL_MET_MANT_PLANTAS - Mantenimiento Plantas (Meta)" }
+    [PSCustomObject]@{ OU = "AL_MET_OBRAS_CIVILES";       Code = "MET_OBRAS";   DN = "OU=AL_MET_OBRAS_CIVILES,OU=META,OU=USUARIOS,OU=E_ALIAR,DC=aliar,DC=com,DC=co";               Label = "AL_MET_OBRAS_CIVILES - Obras Civiles y Construccion (Meta)" }
+    [PSCustomObject]@{ OU = "AL_MET_ADMON_FINCAS";        Code = "MET_ADM";     DN = "OU=AL_MET_ADMON_FINCAS,OU=META,OU=USUARIOS,OU=E_ALIAR,DC=aliar,DC=com,DC=co";                Label = "AL_MET_ADMON_FINCAS - Administracion Fincas (Gaitan/Vcio)" }
+    [PSCustomObject]@{ OU = "AL_MET_DIST_VILLAVICENCIO";  Code = "MET_DISVIL";  DN = "OU=AL_MET_DIST_VILLAVICENCIO,OU=META,OU=USUARIOS,OU=E_ALIAR,DC=aliar,DC=com,DC=co";          Label = "AL_MET_DIST_VILLAVICENCIO - Distribucion Villavicencio" }
+
+    # SANTANDER / ANTIOQUIA / ATLANTICO (OU=SANTANDER_DISTRIBUIDORAS,OU=USUARIOS,...)
+    [PSCustomObject]@{ OU = "AL_SAN_OFICINA_PPAL";        Code = "SAN_OFPP";    DN = "OU=AL_SAN_OFICINA_PPAL,OU=SANTANDER_DISTRIBUIDORAS,OU=USUARIOS,OU=E_ALIAR,DC=aliar,DC=com,DC=co";     Label = "AL_SAN_OFICINA_PPAL - Oficina Principal Piedecuesta" }
+    [PSCustomObject]@{ OU = "AL_SAN_DIST_BMANGA";         Code = "SAN_DISBGA";  DN = "OU=AL_SAN_DIST_BMANGA,OU=SANTANDER_DISTRIBUIDORAS,OU=USUARIOS,OU=E_ALIAR,DC=aliar,DC=com,DC=co";      Label = "AL_SAN_DIST_BMANGA - Distribucion Bucaramanga" }
+    [PSCustomObject]@{ OU = "AL_ANT_DIST_MEDELLIN";       Code = "ANT_DISMED";  DN = "OU=AL_ANT_DIST_MEDELLIN,OU=SANTANDER_DISTRIBUIDORAS,OU=USUARIOS,OU=E_ALIAR,DC=aliar,DC=com,DC=co";    Label = "AL_ANT_DIST_MEDELLIN - Distribucion Medellin" }
+    [PSCustomObject]@{ OU = "AL_ATL_DIST_BARRANQUILLA";   Code = "ATL_DISBQA";  DN = "OU=AL_ATL_DIST_BARRANQUILLA,OU=SANTANDER_DISTRIBUIDORAS,OU=USUARIOS,OU=E_ALIAR,DC=aliar,DC=com,DC=co"; Label = "AL_ATL_DIST_BARRANQUILLA - Distribucion Barranquilla" }
+
+    # PUNTOS DE VENTA Y UNIDADES DIRECTAS BAJO USUARIOS
+    [PSCustomObject]@{ OU = "PUNTOS_VENTA";               Code = "PV";          DN = "OU=PUNTOS_VENTA,OU=USUARIOS,OU=E_ALIAR,DC=aliar,DC=com,DC=co";                               Label = "PUNTOS_VENTA - Puntos de Venta (Todas las Regionales)" }
+    [PSCustomObject]@{ OU = "AL_PRACTICANTES";            Code = "PRACTICANTE"; DN = "OU=AL_PRACTICANTES,OU=USUARIOS,OU=E_ALIAR,DC=aliar,DC=com,DC=co";                            Label = "AL_PRACTICANTES - Practicantes y Aprendices SENA" }
+    [PSCustomObject]@{ OU = "AL_EXTERNOS";                Code = "EXTERNOS";    DN = "OU=AL_EXTERNOS,OU=USUARIOS,OU=E_ALIAR,DC=aliar,DC=com,DC=co";                                Label = "AL_EXTERNOS - Personal Externo / Contratistas" }
+    [PSCustomObject]@{ OU = "AL_NEXO";                    Code = "NEXO";        DN = "OU=AL_NEXO,OU=USUARIOS,OU=E_ALIAR,DC=aliar,DC=com,DC=co";                                    Label = "AL_NEXO - Nexo" }
+    [PSCustomObject]@{ OU = "AL_INACTIVOS";               Code = "INACTIVOS";   DN = "OU=AL_INACTIVOS,OU=USUARIOS,OU=E_ALIAR,DC=aliar,DC=com,DC=co";                               Label = "AL_INACTIVOS - Inactivos / Retirados" }
 )
 
 $global:SedesAliar = @($global:SedesConfig | ForEach-Object { $_.Label })
@@ -185,33 +175,62 @@ $global:SedesCodigos = @($global:SedesConfig | ForEach-Object { $_.Code })
 $global:SedesOUs = @($global:SedesConfig | ForEach-Object { $_.OU })
 
 $global:AD_OU_Map = @{}
-$global:UsuariosBaseOU = "OU=USUARIOS,OU=E_ALIAR,DC=aliar,DC=com,DC=co"
+foreach ($sc in $global:SedesConfig) {
+    $global:AD_OU_Map[$sc.OU] = $sc.DN
+}
+
+function Find-SedeConfigMatch($str) {
+    if (-not $str) { return $null }
+    $t = $str.ToString().Trim()
+    if (-not $t) { return $null }
+    
+    # 1. Coincidencia exacta por Label, OU, Code o DN
+    $exact = $global:SedesConfig | Where-Object {
+        $_.Label -eq $t -or $_.OU -eq $t -or $_.Code -eq $t -or $_.DN -eq $t -or $t.StartsWith("$($_.OU) -") -or $t.StartsWith("$($_.OU)")
+    } | Select-Object -First 1
+    if ($exact) { return $exact }
+    
+    # 2. Alias de códigos históricos consolidados en PUNTOS_VENTA o Bogotá
+    $upper = $t.ToUpper()
+    if ($upper -match '_PV(?:_|$)|^PV_|PUNTOS_VENTA|PUNTO.?DE.?VENTA|^PV$') {
+        return ($global:SedesConfig | Where-Object { $_.OU -eq "PUNTOS_VENTA" } | Select-Object -First 1)
+    }
+    if ($upper -match 'PALOQUEMAO|CUN_DISPLQ') {
+        return ($global:SedesConfig | Where-Object { $_.OU -eq "AL_CUN_DIST_BOGOTA" } | Select-Object -First 1)
+    }
+    
+    # 3. Búsqueda parcial por texto legible (ej. cuando el usuario escribe parte del nombre en el ComboBox)
+    $partial = $global:SedesConfig | Where-Object { $_.Label -like "*$t*" -or $_.OU -like "*$t*" -or $_.Code -like "*$t*" } | Select-Object -First 1
+    return $partial
+}
 
 function Get-TargetOUPath($ouOrCode) {
     $ouName = "AL_CUN_PL_ENGATIVA"
-    if ($ouOrCode) {
+    $fallbackDN = "OU=AL_CUN_PL_ENGATIVA,OU=CUNDINAMARCA,OU=USUARIOS,OU=E_ALIAR,DC=aliar,DC=com,DC=co"
+    
+    $matched = Find-SedeConfigMatch $ouOrCode
+    if ($matched) {
+        $ouName = $matched.OU
+        if ($matched.DN) { $fallbackDN = $matched.DN }
+    } elseif ($ouOrCode) {
         $str = $ouOrCode.ToString().Trim()
-        $found = $global:SedesConfig | Where-Object { $_.OU -eq $str -or $_.Code -eq $str -or $_.Label -eq $str -or $_.Label.StartsWith($str) } | Select-Object -First 1
-        if ($found) {
-            $ouName = $found.OU
-        } elseif ($str.StartsWith("AL_")) {
-            $ouName = $str
-        } elseif ($str -match '^([A-Za-z0-9_]+)') {
-            $raw = $matches[1]
-            $found2 = $global:SedesConfig | Where-Object { $_.OU -like "*$raw*" -or $_.Code -eq $raw } | Select-Object -First 1
-            if ($found2) { $ouName = $found2.OU }
+        if ($str -match '^OU=.*OU=USUARIOS,') { return $str }
+        $ouName = $str
+    }
+    
+    # 1. Si ya tenemos el DN verificado DENTRO de OU=USUARIOS
+    if ($global:AD_OU_Map -and $global:AD_OU_Map.ContainsKey($ouName)) {
+        $mapped = $global:AD_OU_Map[$ouName]
+        if ($mapped -like "*OU=USUARIOS,*") {
+            return $mapped
         }
     }
     
-    # 1. Si ya se descubrio el DistinguishedName exacto en vivo en el DA
-    if ($global:AD_OU_Map -and $global:AD_OU_Map.ContainsKey($ouName)) {
-        return $global:AD_OU_Map[$ouName]
-    }
-    
-    # 2. Consultar en vivo en Active Directory si esta disponible
+    # 2. Consultar en vivo en Active Directory RESTRINGIDO exclusivamente a OU=USUARIOS (nunca COMPUTADORES)
     try {
         if (Get-Command Get-ADOrganizationalUnit -ErrorAction SilentlyContinue) {
-            $ouObj = Get-ADOrganizationalUnit -Filter "Name -eq '$ouName'" -ErrorAction Stop | Select-Object -First 1
+            $safeName = $ouName.Replace("'", "''")
+            $ouObj = Get-ADOrganizationalUnit -SearchBase $global:UsuariosBaseOU -Filter "Name -eq '$safeName'" -ErrorAction Stop | Select-Object -First 1
             if ($ouObj) {
                 if (-not $global:AD_OU_Map) { $global:AD_OU_Map = @{} }
                 $global:AD_OU_Map[$ouName] = $ouObj.DistinguishedName
@@ -220,22 +239,26 @@ function Get-TargetOUPath($ouOrCode) {
         }
     } catch {}
     
-    # 3. Fallback con base USUARIOS oficial
-    return "OU=$ouName,OU=USUARIOS,OU=E_ALIAR,DC=aliar,DC=com,DC=co"
+    return $fallbackDN
 }
 
 function Get-SelectedSedeInfo {
-    $text = if ($cmbSede.Text) { $cmbSede.Text.Trim() } else { "" }
-    foreach ($item in $global:SedesConfig) {
-        if ($text -eq $item.Label -or $text -eq $item.OU -or $text -eq $item.Code -or $text.StartsWith($item.OU)) {
-            return $item
+    $text = ""
+    if ($cmbSede.SelectedIndex -ge 0 -and $cmbSede.SelectedItem) {
+        $itemText = $cmbSede.SelectedItem.ToString().Trim()
+        # Usar SelectedItem si coincide con Text (o si no está escribiendo texto libre distinto)
+        if (-not $cmbSede.Text -or $cmbSede.Text.Trim() -eq $itemText) {
+            $text = $itemText
+        } else {
+            $text = $cmbSede.Text.Trim()
         }
+    } elseif ($cmbSede.Text) {
+        $text = $cmbSede.Text.Trim()
     }
-    if ($text -match '^([A-Za-z0-9_]+)') {
-        $raw = $matches[1].ToUpper()
-        $ouVal = if ($raw.StartsWith("AL_")) { $raw } else { "AL_$raw" }
-        return [PSCustomObject]@{ OU = $ouVal; Code = $raw; Label = $text }
-    }
+    
+    $matched = Find-SedeConfigMatch $text
+    if ($matched) { return $matched }
+    
     return $global:SedesConfig[0]
 }
 
@@ -247,6 +270,7 @@ $global:DepartamentosAliar = @(
     "Tecnología de Información",
     "Gestión Humana",
     "Contabilidad y Finanzas",
+    "Tesorería",
     "Planta Alimentos",
     "Logística y Cadena de Suministro",
     "Calidad e Inocuidad",
@@ -256,8 +280,94 @@ $global:DepartamentosAliar = @(
     "Compras y Abastecimiento",
     "Seguridad y Salud en el Trabajo",
     "Auditoría y Control Interno",
+    "Jurídico",
+    "Ambiental",
     "Gerencia General"
 )
+
+# Áreas corporativas (Atributo Puesto / Title en pestaña Organización del AD)
+$global:AreasAliar = @(
+    "Producción Planta",
+    "Mantenimiento",
+    "Tesorería",
+    "Contabilidad y Finanzas",
+    "Gestión Humana",
+    "Tecnología de Información",
+    "Logística",
+    "Calidad e Inocuidad",
+    "Comercial y Ventas",
+    "Compras y Abastecimiento",
+    "SST y Ambiental",
+    "Auditoría y Control Interno",
+    "Agronomía",
+    "Porcicultura",
+    "Ganadería",
+    "Planta Alimentos",
+    "Planta Frigorífico",
+    "Jurídico",
+    "Comercio Exterior",
+    "Administración",
+    "Gerencia General"
+)
+
+function Get-SedeOfficeName($sedeInfo) {
+    if (-not $sedeInfo) { return "Planta Engativa (Bogota)" }
+    if ($sedeInfo.Label -match '^(?:AL_[A-Z0-9_]+|PUNTOS_VENTA)\s*-\s*(.+)$') {
+        return $matches[1].Trim()
+    }
+    if ($sedeInfo.Label) { return $sedeInfo.Label.Trim() }
+    return $sedeInfo.Code
+}
+
+function Split-PersonNameParts($fullName) {
+    $clean = To-TitleCase $fullName
+    $parts = @($clean -split '\s+' | Where-Object { $_ })
+    $given = ""
+    $surname = ""
+    if ($parts.Count -ge 4) {
+        $given = ($parts[0..1] -join ' ')
+        $surname = ($parts[2..($parts.Count - 1)] -join ' ')
+    } elseif ($parts.Count -eq 3) {
+        $given = $parts[0]
+        $surname = ($parts[1..2] -join ' ')
+    } elseif ($parts.Count -eq 2) {
+        $given = $parts[0]
+        $surname = $parts[1]
+    } else {
+        $given = $clean
+        $surname = "Aliar"
+    }
+    return [PSCustomObject]@{
+        GivenName = $given
+        Surname = $surname
+        FullName = $clean
+    }
+}
+
+function Resolve-ADManagerIdentity($mgrText) {
+    if (-not $mgrText) { return $null }
+    $txt = $mgrText.ToString().Trim()
+    if (-not $txt) { return $null }
+    if ($txt -match '\(([^()]+)\)\s*$') {
+        return $matches[1].Trim()
+    }
+    $samKey = $txt.ToLower()
+    if ($global:UserLookupBySam.ContainsKey($samKey)) {
+        return $global:UserLookupBySam[$samKey].user
+    }
+    $clean = Clean-Text $txt
+    if ($clean -and $global:UserLookupByName.ContainsKey($clean)) {
+        return $global:UserLookupByName[$clean].user
+    }
+    if (Get-Command Get-ADUser -ErrorAction SilentlyContinue) {
+        try {
+            $safe = $txt.Replace("'", "''")
+            $found = Get-ADUser -Filter "SamAccountName -eq '$safe' -or DisplayName -like '*$safe*' -or Name -like '*$safe*'" -ErrorAction SilentlyContinue | Select-Object -First 1
+            if ($found) { return $found.SamAccountName }
+        } catch {}
+    }
+    return $null
+}
 
 $global:PerfilesWeb = @(
     "GR_Perfil_Muy_Restrictivo",
@@ -303,7 +413,35 @@ function Generate-RandomPassword {
 function Parse-AliarWorkerString($str) {
     if (-not $str) { return $null }
     $str = $str.Trim()
-    if ($str -match '^(\d{5,12})[\s;,|\t]+(.+)$') {
+    
+    $cedula = ""; $nombresCompletos = ""; $cargo = ""
+    $telefono = ""; $area = ""; $centroCostos = ""; $lider = ""; $caducidad = ""; $sedeExtra = ""
+    
+    # Soporte para formato tabular (Excel / CSV / separado por tab, punto y coma o pipe)
+    $cols = $null
+    if ($str -match '\t') {
+        $cols = @($str -split '\t')
+    } elseif ($str -match '\|') {
+        $cols = @($str -split '\|')
+    } elseif (($str -split ';').Count -ge 3) {
+        $cols = @($str -split ';')
+    }
+    
+    if ($cols -and $cols.Count -ge 3 -and $cols[0].Trim() -match '^\d{5,12}$') {
+        $cedula = $cols[0].Trim()
+        $nombresCompletos = $cols[1].Trim()
+        $cargo = $cols[2].Trim()
+        if ($cols.Count -ge 4) { $sedeExtra = $cols[3].Trim() }
+        if ($cols.Count -ge 5) {
+            $rawA = $cols[4].Trim()
+            $stdA = $global:AreasAliar | Where-Object { $_.ToLower() -eq $rawA.ToLower() } | Select-Object -First 1
+            $area = if ($stdA) { $stdA } else { To-TitleCase $rawA }
+        }
+        if ($cols.Count -ge 6) { $centroCostos = $cols[5].Trim() }
+        if ($cols.Count -ge 7) { $lider = $cols[6].Trim() }
+        if ($cols.Count -ge 8) { $telefono = $cols[7].Trim() }
+        if ($cols.Count -ge 9) { $caducidad = $cols[8].Trim() }
+    } elseif ($str -match '^(\d{5,12})[\s;,|\t]+(.+)$') {
         $cedula = $matches[1]
         $resto = $matches[2].Trim()
         
@@ -321,90 +459,121 @@ function Parse-AliarWorkerString($str) {
                 $cargo = "OPERARIO PLANTA"
             }
         }
-        
-        $nParts = $nombresCompletos -split '\s+'
-        $first = ''; $middle = ''; $last = ''; $secondLast = ''
-        if ($nParts.Count -ge 4) {
-            $first = $nParts[0]; $middle = $nParts[1]; $last = $nParts[2]; $secondLast = ($nParts[3..($nParts.Count - 1)] -join ' ')
-        } elseif ($nParts.Count -eq 3) {
-            $first = $nParts[0]; $last = $nParts[1]; $secondLast = $nParts[2]
-        } elseif ($nParts.Count -eq 2) {
-            $first = $nParts[0]; $last = $nParts[1]
-        } else {
-            $first = $nombresCompletos
-        }
-        
-        return [PSCustomObject]@{
-            Cedula = $cedula
-            PrimerNombre = To-TitleCase $first
-            SegundoNombre = To-TitleCase $middle
-            PrimerApellido = To-TitleCase $last
-            SegundoApellido = To-TitleCase $secondLast
-            Cargo = To-TitleCase $cargo
-        }
+    } else {
+        return $null
     }
-    return $null
+    
+    $nParts = $nombresCompletos -split '\s+'
+    $first = ''; $middle = ''; $last = ''; $secondLast = ''
+    if ($nParts.Count -ge 4) {
+        $first = $nParts[0]; $middle = $nParts[1]; $last = $nParts[2]; $secondLast = ($nParts[3..($nParts.Count - 1)] -join ' ')
+    } elseif ($nParts.Count -eq 3) {
+        $first = $nParts[0]; $last = $nParts[1]; $secondLast = $nParts[2]
+    } elseif ($nParts.Count -eq 2) {
+        $first = $nParts[0]; $last = $nParts[1]
+    } else {
+        $first = $nombresCompletos
+    }
+    
+    return [PSCustomObject]@{
+        Cedula = $cedula
+        PrimerNombre = To-TitleCase $first
+        SegundoNombre = To-TitleCase $middle
+        PrimerApellido = To-TitleCase $last
+        SegundoApellido = To-TitleCase $secondLast
+        Cargo = To-TitleCase $cargo
+        Sede = $sedeExtra
+        Area = $area
+        CentroCostos = $centroCostos
+        Lider = $lider
+        Telefono = $telefono
+        Caducidad = $caducidad
+    }
 }
 
-# Auto-deteccion inteligente de Sede, Departamento y Perfil segun el Cargo
+# Auto-deteccion inteligente de Sede, Departamento, Area y Perfil segun el Cargo
 function Get-RoleInferredSettings($cargo) {
     $c = if ($cargo) { $cargo.ToUpper() } else { "" }
     
     $sede = "CUN_PLENG"
     $dept = "Planta Engativá"
+    $area = "Producción Planta"
     $profile = "GR_Perfil_Muy_Restrictivo"
     
-    # 1. Detectar Departamento y Perfil por especialidad
+    # 1. Detectar Área, Departamento y Perfil por especialidad
     if ($c -match '\bGESTION HUMANA\b|\bTALENTO\b|\bGH\b|\bSELECCION\b|\bBIENESTAR\b|\bNOMINA\b') {
         $dept = "Gestión Humana"
+        $area = "Gestión Humana"
         $sede = "SAN_OFPP"
         $profile = "GR_Perfil_Moderadamente_Restrictivo"
-    } elseif ($c -match '\bCONTAB|\bFINANZ|\bTESORER|\bCARTERA|\bCOSTOS|\bIMPUESTOS|\bPAGADOR') {
+    } elseif ($c -match '\bTESORER|\bPAGADOR') {
+        $dept = "Tesorería"
+        $area = "Tesorería"
+        $sede = "SAN_OFPP"
+        $profile = "GR_Perfil_Moderadamente_Restrictivo"
+    } elseif ($c -match '\bCONTAB|\bFINANZ|\bCARTERA|\bCOSTOS|\bIMPUESTOS') {
         $dept = "Contabilidad y Finanzas"
+        $area = "Contabilidad y Finanzas"
         $sede = "SAN_OFPP"
         $profile = "GR_Perfil_Moderadamente_Restrictivo"
     } elseif ($c -match '\bBODEGA\b|\bLOGIST|\bALMACEN\b|\bDESPACHO|\bCONDUCTOR\b|\bCHOFER\b|\bENTREGA\b|\bDISTRIB') {
         $dept = "Logística y Cadena de Suministro"
+        $area = "Logística"
         $sede = "CUN_DISBOG"
         $profile = "GR_Perfil_Muy_Restrictivo"
     } elseif ($c -match '\bCALIDAD\b|\bINOCUIDAD\b|\bLABORATORIO\b|\bMICROBIOL') {
         $dept = "Calidad e Inocuidad"
+        $area = "Calidad e Inocuidad"
         $sede = "CUN_PLENG"
         $profile = "GR_Perfil_Moderadamente_Restrictivo"
     } elseif ($c -match '\bMANTENIMIENTO\b|\bELECTRICO\b|\bMECANICO\b|\bSOLDADOR\b') {
         $dept = "Mantenimiento Industrial"
+        $area = "Mantenimiento"
         $sede = "CUN_PLENG"
         $profile = "GR_Perfil_Muy_Restrictivo"
     } elseif ($c -match '\bVETERINAR|\bZOOTECN|\bGRANJA\b|\bPORCIC|\bCERDOS\b|\bGALPON') {
         $dept = "Agronomía"
+        $area = "Porcicultura"
         $sede = "MET_PORCI"
         $profile = "GR_Perfil_Muy_Restrictivo"
     } elseif ($c -match '\bAGRONOM|\bCAMPO\b|\bCULTIVO\b|\bPALMA\b|\bCOSECHA\b') {
         $dept = "Agronomía"
+        $area = "Agronomía"
         $sede = "MET_AGRI"
         $profile = "GR_Perfil_Muy_Restrictivo"
     } elseif ($c -match '\bALIMENTOS\b|\bCONCENTRADOS\b|\bMOLINO\b') {
         $dept = "Planta Alimentos"
+        $area = "Planta Alimentos"
         $sede = "MET_PLAGR"
         $profile = "GR_Perfil_Muy_Restrictivo"
     } elseif ($c -match '\bTI\b|\bSISTEMAS\b|\bTECNOLOG|\bDESARROLLADOR\b|\bSOPORTE\b|\bREDES\b') {
         $dept = "Tecnología de Información"
+        $area = "Tecnología de Información"
         $sede = "SAN_OFPP"
         $profile = "GR_Perfil_Relativamente_Libre"
-    } elseif ($c -match '\bVENTAS\b|\bCOMERCIAL\b|\bASESOR\b|\bPUNTO DE VENTA\b|\bTIENDA\b') {
+    } elseif ($c -match '\bVENTAS\b|\bCOMERCIAL\b|\bASESOR\b|\bPUNTO DE VENTA\b|\bTIENDA\b|\bCAJERO\b|\bMERCADERISTA\b') {
         $dept = "Comercial y Ventas"
-        $sede = "CUN_PV"
+        $area = "Comercial y Ventas"
+        $sede = "PV"
         $profile = "GR_Perfil_Moderadamente_Restrictivo"
     } elseif ($c -match '\bCOMPRAS\b|\bABASTECIM|\bPROVEEDOR') {
         $dept = "Compras y Abastecimiento"
+        $area = "Compras y Abastecimiento"
         $sede = "SAN_OFPP"
         $profile = "GR_Perfil_Moderadamente_Restrictivo"
     } elseif ($c -match '\bSST\b|\bSEGURIDAD Y SALUD\b|\bAMBIENTAL\b|\bHSEQ\b') {
         $dept = "Seguridad y Salud en el Trabajo"
+        $area = "SST y Ambiental"
         $sede = "CUN_PLENG"
+        $profile = "GR_Perfil_Moderadamente_Restrictivo"
+    } elseif ($c -match '\bJURIDIC|\bABOGAD|\bCONTRATACION') {
+        $dept = "Jurídico"
+        $area = "Jurídico"
+        $sede = "SAN_OFPP"
         $profile = "GR_Perfil_Moderadamente_Restrictivo"
     } elseif ($c -match '\bOPERARIO\b|\bDESPOSTE\b|\bFAENADO\b|\bEMPAQUE\b|\bPLANTA\b|\bCORTE\b') {
         $dept = "Planta Engativá"
+        $area = "Producción Planta"
         $sede = "CUN_PLENG"
         $profile = "GR_Perfil_Muy_Restrictivo"
     }
@@ -412,9 +581,9 @@ function Get-RoleInferredSettings($cargo) {
     # 2. Refinar Sede por pistas geográficas
     if ($c -match '\bFRIGO|\bPUERTO GAITAN\b|\bMETA\b') {
         $sede = "MET_FRIG"
-        if ($dept -eq "Planta Engativá") { $dept = "Planta Frigorífico" }
+        if ($dept -eq "Planta Engativá") { $dept = "Planta Frigorífico"; $area = "Planta Frigorífico" }
     } elseif ($c -match '\bENGATIVA\b|\bBOGOTA\b') {
-        if ($sede -ne "CUN_PV" -and $sede -ne "CUN_DISBOG") { $sede = "CUN_PLENG" }
+        if ($sede -ne "PV" -and $sede -ne "CUN_DISBOG") { $sede = "CUN_PLENG" }
     } elseif ($c -match '\bBUCARAMANGA\b|\bPIEDECUESTA\b|\bSANTANDER\b') {
         $sede = "SAN_OFPP"
     } elseif ($c -match '\bMEDELLIN\b|\bANTIOQUIA\b') {
@@ -429,6 +598,7 @@ function Get-RoleInferredSettings($cargo) {
     return [PSCustomObject]@{
         Sede = $sede
         Departamento = $dept
+        Area = $area
         PerfilWeb = $profile
         Vpn = $vpn
     }
@@ -589,14 +759,16 @@ $tab1.Controls.Add($pnlTab1Scroll)
 
 $tblTab1 = New-Object System.Windows.Forms.TableLayoutPanel
 $tblTab1.Dock = [System.Windows.Forms.DockStyle]::Fill
-$tblTab1.MinimumSize = New-Object System.Drawing.Size(650, 760)
+$tblTab1.MinimumSize = New-Object System.Drawing.Size(650, 995)
 $tblTab1.ColumnCount = 1
-$tblTab1.RowCount = 4
+$tblTab1.RowCount = 6
 [void]$tblTab1.ColumnStyles.Add((New-Object System.Windows.Forms.ColumnStyle([System.Windows.Forms.SizeType]::Percent, 100)))
 [void]$tblTab1.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::Absolute, 85)))  # Fila 0: Auto-completar
-[void]$tblTab1.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::Absolute, 235))) # Fila 1: Datos Basicos
-[void]$tblTab1.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::Absolute, 180))) # Fila 2: Usuario Modelo
-[void]$tblTab1.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::Percent, 100)))  # Fila 3: Perfiles y Carpetas
+[void]$tblTab1.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::Absolute, 192))) # Fila 1: Bloque GENERAL
+[void]$tblTab1.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::Absolute, 134))) # Fila 2: Bloque CUENTA
+[void]$tblTab1.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::Absolute, 134))) # Fila 3: Bloque ORGANIZACION
+[void]$tblTab1.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::Absolute, 172))) # Fila 4: Usuario Modelo
+[void]$tblTab1.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::Percent, 100)))  # Fila 5: Perfiles y Carpetas
 $pnlTab1Scroll.Controls.Add($tblTab1)
 
 # Tab 1 - Fila 0: Barra de Auto-Completar
@@ -657,28 +829,6 @@ $btnSmartClear.Cursor = [System.Windows.Forms.Cursors]::Hand
 $btnSmartClear.Font = New-Object System.Drawing.Font("Segoe UI", 8.5)
 $tblSmartInner.Controls.Add($btnSmartClear, 2, 1)
 
-# Tab 1 - Fila 1: Datos Básicos del Colaborador
-$grpDatos = New-Object System.Windows.Forms.GroupBox
-$grpDatos.Text = " Información del Colaborador (Aliar S.A.) "
-$grpDatos.Font = New-Object System.Drawing.Font("Segoe UI", 9, [System.Drawing.FontStyle]::Bold)
-$grpDatos.ForeColor = [System.Drawing.Color]::FromArgb(15, 23, 42)
-$grpDatos.Dock = [System.Windows.Forms.DockStyle]::Fill
-$grpDatos.Padding = New-Object System.Windows.Forms.Padding(10, 6, 10, 8)
-$tblTab1.Controls.Add($grpDatos, 0, 1)
-
-$tblDatos = New-Object System.Windows.Forms.TableLayoutPanel
-$tblDatos.Dock = [System.Windows.Forms.DockStyle]::Fill
-$tblDatos.ColumnCount = 4
-$tblDatos.RowCount = 3
-[void]$tblDatos.ColumnStyles.Add((New-Object System.Windows.Forms.ColumnStyle([System.Windows.Forms.SizeType]::Percent, 25)))
-[void]$tblDatos.ColumnStyles.Add((New-Object System.Windows.Forms.ColumnStyle([System.Windows.Forms.SizeType]::Percent, 25)))
-[void]$tblDatos.ColumnStyles.Add((New-Object System.Windows.Forms.ColumnStyle([System.Windows.Forms.SizeType]::Percent, 25)))
-[void]$tblDatos.ColumnStyles.Add((New-Object System.Windows.Forms.ColumnStyle([System.Windows.Forms.SizeType]::Percent, 25)))
-[void]$tblDatos.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::Absolute, 54)))
-[void]$tblDatos.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::Absolute, 54)))
-[void]$tblDatos.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::Absolute, 56)))
-$grpDatos.Controls.Add($tblDatos)
-
 function Make-InputCell($labelText, [ref]$txtRef) {
     $pnl = New-Object System.Windows.Forms.TableLayoutPanel
     $pnl.Dock = [System.Windows.Forms.DockStyle]::Fill
@@ -697,13 +847,35 @@ function Make-InputCell($labelText, [ref]$txtRef) {
 
     $t = New-Object System.Windows.Forms.TextBox
     $t.Dock = [System.Windows.Forms.DockStyle]::Fill
-    $t.Font = New-Object System.Drawing.Font("Segoe UI", 11.5)
+    $t.Font = New-Object System.Drawing.Font("Segoe UI", 10.5)
     $t.BorderStyle = [System.Windows.Forms.BorderStyle]::FixedSingle
     $pnl.Controls.Add($t, 0, 1)
 
     $txtRef.Value = $t
     return $pnl
 }
+
+# Tab 1 - Fila 1: BLOQUE GENERAL (Pestaña General + employeeID)
+$grpDatos = New-Object System.Windows.Forms.GroupBox
+$grpDatos.Text = " 1. General (Identidad, Cargo, Sede, Contacto y Correo Aliar) "
+$grpDatos.Font = New-Object System.Drawing.Font("Segoe UI", 9, [System.Drawing.FontStyle]::Bold)
+$grpDatos.ForeColor = [System.Drawing.Color]::FromArgb(15, 23, 42)
+$grpDatos.Dock = [System.Windows.Forms.DockStyle]::Fill
+$grpDatos.Padding = New-Object System.Windows.Forms.Padding(10, 4, 10, 6)
+$tblTab1.Controls.Add($grpDatos, 0, 1)
+
+$tblDatos = New-Object System.Windows.Forms.TableLayoutPanel
+$tblDatos.Dock = [System.Windows.Forms.DockStyle]::Fill
+$tblDatos.ColumnCount = 4
+$tblDatos.RowCount = 3
+[void]$tblDatos.ColumnStyles.Add((New-Object System.Windows.Forms.ColumnStyle([System.Windows.Forms.SizeType]::Percent, 25)))
+[void]$tblDatos.ColumnStyles.Add((New-Object System.Windows.Forms.ColumnStyle([System.Windows.Forms.SizeType]::Percent, 25)))
+[void]$tblDatos.ColumnStyles.Add((New-Object System.Windows.Forms.ColumnStyle([System.Windows.Forms.SizeType]::Percent, 25)))
+[void]$tblDatos.ColumnStyles.Add((New-Object System.Windows.Forms.ColumnStyle([System.Windows.Forms.SizeType]::Percent, 25)))
+[void]$tblDatos.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::Absolute, 52)))
+[void]$tblDatos.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::Absolute, 52)))
+[void]$tblDatos.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::Absolute, 52)))
+$grpDatos.Controls.Add($tblDatos)
 
 $txtFirstName = $null
 $txtMiddleName = $null
@@ -720,13 +892,14 @@ $tblDatos.Controls.Add($cellMN, 1, 0)
 $tblDatos.Controls.Add($cellLN, 2, 0)
 $tblDatos.Controls.Add($cellSN, 3, 0)
 
-# Fila 1: Cédula, Cargo, Sede, Departamento
 $txtEmployeeId = $null
 $txtTitle = $null
-$cellId = Make-InputCell "Cédula / Documento *" ([ref]$txtEmployeeId)
-$cellTitle = Make-InputCell "Cargo en Aliar *" ([ref]$txtTitle)
+$txtPhone = $null
+$cellId = Make-InputCell "Documento Usuario (employeeID) *" ([ref]$txtEmployeeId)
+$cellTitle = Make-InputCell "Cargo (para Descripción AD) *" ([ref]$txtTitle)
+$cellPhone = Make-InputCell "Teléfono / Contacto" ([ref]$txtPhone)
 
-# Sede Dropdown Tab 1
+# Sede Dropdown Tab 1 (OU + Oficina)
 $pnlSede = New-Object System.Windows.Forms.TableLayoutPanel
 $pnlSede.Dock = [System.Windows.Forms.DockStyle]::Fill
 $pnlSede.Margin = New-Object System.Windows.Forms.Padding(4, 1, 4, 1)
@@ -735,7 +908,7 @@ $pnlSede.RowCount = 2
 [void]$pnlSede.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::Absolute, 18)))
 [void]$pnlSede.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::Absolute, 28)))
 $lblSede = New-Object System.Windows.Forms.Label
-$lblSede.Text = "Sede / Planta de Operación *"
+$lblSede.Text = "Sede / Oficina *"
 $lblSede.Dock = [System.Windows.Forms.DockStyle]::Fill
 $lblSede.Font = New-Object System.Drawing.Font("Segoe UI", 8.5, [System.Drawing.FontStyle]::Bold)
 $lblSede.ForeColor = [System.Drawing.Color]::FromArgb(2, 132, 199)
@@ -745,33 +918,45 @@ Setup-StyledComboBox $cmbSede $global:SedesAliar 22
 $cmbSede.DropDownStyle = [System.Windows.Forms.ComboBoxStyle]::DropDown
 $cmbSede.AutoCompleteMode = [System.Windows.Forms.AutoCompleteMode]::SuggestAppend
 $cmbSede.AutoCompleteSource = [System.Windows.Forms.AutoCompleteSource]::ListItems
-$cmbSede.add_TextChanged({ Update-AllOutputs })
 $pnlSede.Controls.Add($cmbSede, 0, 1)
-
-# Depto Dropdown Tab 1
-$pnlDept = New-Object System.Windows.Forms.TableLayoutPanel
-$pnlDept.Dock = [System.Windows.Forms.DockStyle]::Fill
-$pnlDept.Margin = New-Object System.Windows.Forms.Padding(4, 1, 4, 1)
-$pnlDept.ColumnCount = 1
-$pnlDept.RowCount = 2
-[void]$pnlDept.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::Absolute, 18)))
-[void]$pnlDept.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::Absolute, 28)))
-$lblDept = New-Object System.Windows.Forms.Label
-$lblDept.Text = "Departamento *"
-$lblDept.Dock = [System.Windows.Forms.DockStyle]::Fill
-$lblDept.Font = New-Object System.Drawing.Font("Segoe UI", 8.5)
-$lblDept.ForeColor = [System.Drawing.Color]::FromArgb(51, 65, 85)
-$pnlDept.Controls.Add($lblDept, 0, 0)
-$cmbDepartment = New-Object System.Windows.Forms.ComboBox
-Setup-StyledComboBox $cmbDepartment $global:DepartamentosAliar 22
-$pnlDept.Controls.Add($cmbDepartment, 0, 1)
 
 $tblDatos.Controls.Add($cellId, 0, 1)
 $tblDatos.Controls.Add($cellTitle, 1, 1)
 $tblDatos.Controls.Add($pnlSede, 2, 1)
-$tblDatos.Controls.Add($pnlDept, 3, 1)
+$tblDatos.Controls.Add($cellPhone, 3, 1)
 
-# Fila 2: Usuario sAMAccountName y Contraseña
+# Fila 2 de General: Descripción AD (Cargo + Sede abreviada) y Correo Aliar
+$txtDescription = $null
+$txtEmail = $null
+$cellDesc = Make-InputCell "Descripción en AD (Cargo - Sede abreviada)" ([ref]$txtDescription)
+$cellEmail = Make-InputCell "Correo Electrónico Aliar (mail)" ([ref]$txtEmail)
+
+$tblDatos.Controls.Add($cellDesc, 0, 2)
+$tblDatos.SetColumnSpan($cellDesc, 2)
+$tblDatos.Controls.Add($cellEmail, 2, 2)
+$tblDatos.SetColumnSpan($cellEmail, 2)
+
+# Tab 1 - Fila 2: BLOQUE CUENTA (Usuario de Dominio, Clave y Caducidad)
+$grpCuenta = New-Object System.Windows.Forms.GroupBox
+$grpCuenta.Text = " 2. Cuenta (Usuario de Red, Contraseña y Caducidad de Cuenta) "
+$grpCuenta.Font = New-Object System.Drawing.Font("Segoe UI", 9, [System.Drawing.FontStyle]::Bold)
+$grpCuenta.ForeColor = [System.Drawing.Color]::FromArgb(15, 23, 42)
+$grpCuenta.Dock = [System.Windows.Forms.DockStyle]::Fill
+$grpCuenta.Padding = New-Object System.Windows.Forms.Padding(10, 4, 10, 6)
+$tblTab1.Controls.Add($grpCuenta, 0, 2)
+
+$tblCuenta = New-Object System.Windows.Forms.TableLayoutPanel
+$tblCuenta.Dock = [System.Windows.Forms.DockStyle]::Fill
+$tblCuenta.ColumnCount = 4
+$tblCuenta.RowCount = 2
+[void]$tblCuenta.ColumnStyles.Add((New-Object System.Windows.Forms.ColumnStyle([System.Windows.Forms.SizeType]::Percent, 25)))
+[void]$tblCuenta.ColumnStyles.Add((New-Object System.Windows.Forms.ColumnStyle([System.Windows.Forms.SizeType]::Percent, 25)))
+[void]$tblCuenta.ColumnStyles.Add((New-Object System.Windows.Forms.ColumnStyle([System.Windows.Forms.SizeType]::Percent, 25)))
+[void]$tblCuenta.ColumnStyles.Add((New-Object System.Windows.Forms.ColumnStyle([System.Windows.Forms.SizeType]::Percent, 25)))
+[void]$tblCuenta.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::Absolute, 52)))
+[void]$tblCuenta.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::Absolute, 52)))
+$grpCuenta.Controls.Add($tblCuenta)
+
 $pnlSam = New-Object System.Windows.Forms.TableLayoutPanel
 $pnlSam.Dock = [System.Windows.Forms.DockStyle]::Fill
 $pnlSam.Margin = New-Object System.Windows.Forms.Padding(4, 1, 4, 1)
@@ -787,7 +972,7 @@ $lblSam.ForeColor = [System.Drawing.Color]::FromArgb(2, 132, 199)
 $pnlSam.Controls.Add($lblSam, 0, 0)
 $txtSam = New-Object System.Windows.Forms.TextBox
 $txtSam.Dock = [System.Windows.Forms.DockStyle]::Fill
-$txtSam.Font = New-Object System.Drawing.Font("Segoe UI", 11.5, [System.Drawing.FontStyle]::Bold)
+$txtSam.Font = New-Object System.Drawing.Font("Segoe UI", 10.5, [System.Drawing.FontStyle]::Bold)
 $txtSam.BorderStyle = [System.Windows.Forms.BorderStyle]::FixedSingle
 $txtSam.ForeColor = [System.Drawing.Color]::FromArgb(2, 132, 199)
 $pnlSam.Controls.Add($txtSam, 0, 1)
@@ -812,7 +997,7 @@ $pnlPass.SetColumnSpan($lblPass, 2)
 
 $txtPass = New-Object System.Windows.Forms.TextBox
 $txtPass.Dock = [System.Windows.Forms.DockStyle]::Fill
-$txtPass.Font = New-Object System.Drawing.Font("Segoe UI", 11.5)
+$txtPass.Font = New-Object System.Drawing.Font("Segoe UI", 10.5)
 $txtPass.BorderStyle = [System.Windows.Forms.BorderStyle]::FixedSingle
 $txtPass.Text = "Aliar2026*"
 $pnlPass.Controls.Add($txtPass, 0, 1)
@@ -828,21 +1013,192 @@ $btnGenPass.Cursor = [System.Windows.Forms.Cursors]::Hand
 $btnGenPass.Font = New-Object System.Drawing.Font("Segoe UI", 8.5)
 $pnlPass.Controls.Add($btnGenPass, 1, 1)
 
-$tblDatos.Controls.Add($pnlSam, 0, 2)
-$tblDatos.SetColumnSpan($pnlSam, 2)
-$tblDatos.Controls.Add($pnlPass, 2, 2)
-$tblDatos.SetColumnSpan($pnlPass, 2)
+$tblCuenta.Controls.Add($pnlSam, 0, 0)
+$tblCuenta.SetColumnSpan($pnlSam, 2)
+$tblCuenta.Controls.Add($pnlPass, 2, 0)
+$tblCuenta.SetColumnSpan($pnlPass, 2)
 
-# Fila 3 eliminada (OU Destino no requerida para el usuario)
+# Fila 1 de Cuenta: Caducidad de la Cuenta (Vinculado Nunca / Contratista Fin de fecha)
+$pnlCaducidadOpts = New-Object System.Windows.Forms.TableLayoutPanel
+$pnlCaducidadOpts.Dock = [System.Windows.Forms.DockStyle]::Fill
+$pnlCaducidadOpts.Margin = New-Object System.Windows.Forms.Padding(4, 1, 4, 1)
+$pnlCaducidadOpts.ColumnCount = 1
+$pnlCaducidadOpts.RowCount = 2
+[void]$pnlCaducidadOpts.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::Absolute, 18)))
+[void]$pnlCaducidadOpts.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::Absolute, 28)))
 
-# Tab 1 - Fila 2: Clonar Usuario Modelo
+$lblCaducidad = New-Object System.Windows.Forms.Label
+$lblCaducidad.Text = "La cuenta expira (Vinculados vs Contratistas):"
+$lblCaducidad.Dock = [System.Windows.Forms.DockStyle]::Fill
+$lblCaducidad.Font = New-Object System.Drawing.Font("Segoe UI", 8.5)
+$lblCaducidad.ForeColor = [System.Drawing.Color]::FromArgb(51, 65, 85)
+$pnlCaducidadOpts.Controls.Add($lblCaducidad, 0, 0)
+
+$pnlCaducidadRadios = New-Object System.Windows.Forms.FlowLayoutPanel
+$pnlCaducidadRadios.Dock = [System.Windows.Forms.DockStyle]::Fill
+$pnlCaducidadRadios.FlowDirection = [System.Windows.Forms.FlowDirection]::LeftToRight
+$pnlCaducidadRadios.WrapContents = $false
+$pnlCaducidadOpts.Controls.Add($pnlCaducidadRadios, 0, 1)
+
+$rbCuentaNunca = New-Object System.Windows.Forms.RadioButton
+$rbCuentaNunca.Text = "Nunca (Vinculado)"
+$rbCuentaNunca.AutoSize = $true
+$rbCuentaNunca.Checked = $true
+$rbCuentaNunca.Font = New-Object System.Drawing.Font("Segoe UI", 8.5, [System.Drawing.FontStyle]::Bold)
+$rbCuentaNunca.ForeColor = [System.Drawing.Color]::FromArgb(5, 150, 105)
+$rbCuentaNunca.Margin = New-Object System.Windows.Forms.Padding(0, 4, 12, 0)
+$pnlCaducidadRadios.Controls.Add($rbCuentaNunca)
+
+$rbCuentaExpira = New-Object System.Windows.Forms.RadioButton
+$rbCuentaExpira.Text = "Fin de (Contratista)"
+$rbCuentaExpira.AutoSize = $true
+$rbCuentaExpira.Font = New-Object System.Drawing.Font("Segoe UI", 8.5, [System.Drawing.FontStyle]::Bold)
+$rbCuentaExpira.ForeColor = [System.Drawing.Color]::FromArgb(217, 119, 6)
+$rbCuentaExpira.Margin = New-Object System.Windows.Forms.Padding(0, 4, 0, 0)
+$pnlCaducidadRadios.Controls.Add($rbCuentaExpira)
+
+$pnlCaducidadDate = New-Object System.Windows.Forms.TableLayoutPanel
+$pnlCaducidadDate.Dock = [System.Windows.Forms.DockStyle]::Fill
+$pnlCaducidadDate.Margin = New-Object System.Windows.Forms.Padding(4, 1, 4, 1)
+$pnlCaducidadDate.ColumnCount = 1
+$pnlCaducidadDate.RowCount = 2
+[void]$pnlCaducidadDate.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::Absolute, 18)))
+[void]$pnlCaducidadDate.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::Absolute, 28)))
+
+$lblCadDate = New-Object System.Windows.Forms.Label
+$lblCadDate.Text = "Fecha de Finalización / Caducidad (según líder o interventor):"
+$lblCadDate.Dock = [System.Windows.Forms.DockStyle]::Fill
+$lblCadDate.Font = New-Object System.Drawing.Font("Segoe UI", 8.5)
+$lblCadDate.ForeColor = [System.Drawing.Color]::FromArgb(51, 65, 85)
+$pnlCaducidadDate.Controls.Add($lblCadDate, 0, 0)
+
+$dtpCuentaExpira = New-Object System.Windows.Forms.DateTimePicker
+$dtpCuentaExpira.Dock = [System.Windows.Forms.DockStyle]::Fill
+$dtpCuentaExpira.Font = New-Object System.Drawing.Font("Segoe UI", 9.5)
+$dtpCuentaExpira.Format = [System.Windows.Forms.DateTimePickerFormat]::Long
+$dtpCuentaExpira.Value = (Get-Date).AddMonths(6)
+$dtpCuentaExpira.Enabled = $false
+$pnlCaducidadDate.Controls.Add($dtpCuentaExpira, 0, 1)
+
+$tblCuenta.Controls.Add($pnlCaducidadOpts, 0, 1)
+$tblCuenta.SetColumnSpan($pnlCaducidadOpts, 2)
+$tblCuenta.Controls.Add($pnlCaducidadDate, 2, 1)
+$tblCuenta.SetColumnSpan($pnlCaducidadDate, 2)
+
+# Tab 1 - Fila 3: BLOQUE ORGANIZACIÓN (Área/Puesto, Departamento, Centro de Costos y Líder)
+$grpOrg = New-Object System.Windows.Forms.GroupBox
+$grpOrg.Text = " 3. Organización (Área / Puesto, Departamento, Centro de Costos y Líder) "
+$grpOrg.Font = New-Object System.Drawing.Font("Segoe UI", 9, [System.Drawing.FontStyle]::Bold)
+$grpOrg.ForeColor = [System.Drawing.Color]::FromArgb(15, 23, 42)
+$grpOrg.Dock = [System.Windows.Forms.DockStyle]::Fill
+$grpOrg.Padding = New-Object System.Windows.Forms.Padding(10, 4, 10, 6)
+$tblTab1.Controls.Add($grpOrg, 0, 3)
+
+$tblOrg = New-Object System.Windows.Forms.TableLayoutPanel
+$tblOrg.Dock = [System.Windows.Forms.DockStyle]::Fill
+$tblOrg.ColumnCount = 4
+$tblOrg.RowCount = 2
+[void]$tblOrg.ColumnStyles.Add((New-Object System.Windows.Forms.ColumnStyle([System.Windows.Forms.SizeType]::Percent, 25)))
+[void]$tblOrg.ColumnStyles.Add((New-Object System.Windows.Forms.ColumnStyle([System.Windows.Forms.SizeType]::Percent, 25)))
+[void]$tblOrg.ColumnStyles.Add((New-Object System.Windows.Forms.ColumnStyle([System.Windows.Forms.SizeType]::Percent, 25)))
+[void]$tblOrg.ColumnStyles.Add((New-Object System.Windows.Forms.ColumnStyle([System.Windows.Forms.SizeType]::Percent, 25)))
+[void]$tblOrg.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::Absolute, 52)))
+[void]$tblOrg.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::Absolute, 52)))
+$grpOrg.Controls.Add($tblOrg)
+
+# Área (Puesto en AD: ej. Tesorería, Mantenimiento)
+$pnlArea = New-Object System.Windows.Forms.TableLayoutPanel
+$pnlArea.Dock = [System.Windows.Forms.DockStyle]::Fill
+$pnlArea.Margin = New-Object System.Windows.Forms.Padding(4, 1, 4, 1)
+$pnlArea.ColumnCount = 1
+$pnlArea.RowCount = 2
+[void]$pnlArea.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::Absolute, 18)))
+[void]$pnlArea.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::Absolute, 28)))
+$lblArea = New-Object System.Windows.Forms.Label
+$lblArea.Text = "Área (Puesto en AD: ej. Tesorería, Mantenimiento) *"
+$lblArea.Dock = [System.Windows.Forms.DockStyle]::Fill
+$lblArea.Font = New-Object System.Drawing.Font("Segoe UI", 8.5, [System.Drawing.FontStyle]::Bold)
+$lblArea.ForeColor = [System.Drawing.Color]::FromArgb(2, 132, 199)
+$pnlArea.Controls.Add($lblArea, 0, 0)
+$cmbArea = New-Object System.Windows.Forms.ComboBox
+Setup-StyledComboBox $cmbArea $global:AreasAliar 22
+$cmbArea.DropDownStyle = [System.Windows.Forms.ComboBoxStyle]::DropDown
+$cmbArea.AutoCompleteMode = [System.Windows.Forms.AutoCompleteMode]::SuggestAppend
+$cmbArea.AutoCompleteSource = [System.Windows.Forms.AutoCompleteSource]::ListItems
+$pnlArea.Controls.Add($cmbArea, 0, 1)
+
+# Depto Dropdown Tab 1
+$pnlDept = New-Object System.Windows.Forms.TableLayoutPanel
+$pnlDept.Dock = [System.Windows.Forms.DockStyle]::Fill
+$pnlDept.Margin = New-Object System.Windows.Forms.Padding(4, 1, 4, 1)
+$pnlDept.ColumnCount = 1
+$pnlDept.RowCount = 2
+[void]$pnlDept.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::Absolute, 18)))
+[void]$pnlDept.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::Absolute, 28)))
+$lblDept = New-Object System.Windows.Forms.Label
+$lblDept.Text = "Departamento (AD) *"
+$lblDept.Dock = [System.Windows.Forms.DockStyle]::Fill
+$lblDept.Font = New-Object System.Drawing.Font("Segoe UI", 8.5)
+$lblDept.ForeColor = [System.Drawing.Color]::FromArgb(51, 65, 85)
+$pnlDept.Controls.Add($lblDept, 0, 0)
+$cmbDepartment = New-Object System.Windows.Forms.ComboBox
+Setup-StyledComboBox $cmbDepartment $global:DepartamentosAliar 22
+$pnlDept.Controls.Add($cmbDepartment, 0, 1)
+
+$tblOrg.Controls.Add($pnlArea, 0, 0)
+$tblOrg.SetColumnSpan($pnlArea, 2)
+$tblOrg.Controls.Add($pnlDept, 2, 0)
+$tblOrg.SetColumnSpan($pnlDept, 2)
+
+# Centro de Costos (Organización en AD) y Líder (Administrador en AD)
+$txtCostCenter = $null
+$cellCostCenter = Make-InputCell "Centro de Costos (Organización en AD)" ([ref]$txtCostCenter)
+
+$pnlManager = New-Object System.Windows.Forms.TableLayoutPanel
+$pnlManager.Dock = [System.Windows.Forms.DockStyle]::Fill
+$pnlManager.Margin = New-Object System.Windows.Forms.Padding(4, 1, 4, 1)
+$pnlManager.ColumnCount = 1
+$pnlManager.RowCount = 2
+[void]$pnlManager.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::Absolute, 18)))
+[void]$pnlManager.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::Absolute, 28)))
+$lblManager = New-Object System.Windows.Forms.Label
+$lblManager.Text = "Líder / Administrador (Nombre del jefe, director o interventor):"
+$lblManager.Dock = [System.Windows.Forms.DockStyle]::Fill
+$lblManager.Font = New-Object System.Drawing.Font("Segoe UI", 8.5)
+$lblManager.ForeColor = [System.Drawing.Color]::FromArgb(51, 65, 85)
+$pnlManager.Controls.Add($lblManager, 0, 0)
+
+$cmbManager = New-Object System.Windows.Forms.ComboBox
+$cmbManager.Dock = [System.Windows.Forms.DockStyle]::Fill
+$cmbManager.DropDownStyle = [System.Windows.Forms.ComboBoxStyle]::DropDown
+$cmbManager.AutoCompleteMode = [System.Windows.Forms.AutoCompleteMode]::SuggestAppend
+$cmbManager.AutoCompleteSource = [System.Windows.Forms.AutoCompleteSource]::ListItems
+$cmbManager.Font = New-Object System.Drawing.Font("Segoe UI", 9.5)
+$cmbManager.FlatStyle = [System.Windows.Forms.FlatStyle]::Flat
+$cmbManager.IntegralHeight = $false
+$cmbManager.MaxDropDownItems = 12
+$cmbManager.BeginUpdate()
+[void]$cmbManager.Items.Add("")
+$mgrItems = @($global:RealUsers | Sort-Object name | ForEach-Object { "$($_.name) ($($_.user))" })
+if ($mgrItems.Count -gt 0) {
+    [void]$cmbManager.Items.AddRange($mgrItems)
+}
+$cmbManager.EndUpdate()
+$pnlManager.Controls.Add($cmbManager, 0, 1)
+
+$tblOrg.Controls.Add($cellCostCenter, 0, 1)
+$tblOrg.SetColumnSpan($cellCostCenter, 2)
+$tblOrg.Controls.Add($pnlManager, 2, 1)
+$tblOrg.SetColumnSpan($pnlManager, 2)
+
+# Tab 1 - Fila 4: Clonar Usuario Modelo
 $grpModelo = New-Object System.Windows.Forms.GroupBox
 $grpModelo.Text = " Clonar Permisos y Sede de un Usuario Modelo (Previsualizacion Segura) "
 $grpModelo.Font = New-Object System.Drawing.Font("Segoe UI", 9, [System.Drawing.FontStyle]::Bold)
 $grpModelo.ForeColor = [System.Drawing.Color]::FromArgb(15, 23, 42)
 $grpModelo.Dock = [System.Windows.Forms.DockStyle]::Fill
 $grpModelo.Padding = New-Object System.Windows.Forms.Padding(10)
-$tblTab1.Controls.Add($grpModelo, 0, 2)
+$tblTab1.Controls.Add($grpModelo, 0, 4)
 
 $tblModelo = New-Object System.Windows.Forms.TableLayoutPanel
 $tblModelo.Dock = [System.Windows.Forms.DockStyle]::Fill
@@ -923,7 +1279,7 @@ $grpPermisos.Font = New-Object System.Drawing.Font("Segoe UI", 9, [System.Drawin
 $grpPermisos.ForeColor = [System.Drawing.Color]::FromArgb(15, 23, 42)
 $grpPermisos.Dock = [System.Windows.Forms.DockStyle]::Fill
 $grpPermisos.Padding = New-Object System.Windows.Forms.Padding(10)
-$tblTab1.Controls.Add($grpPermisos, 0, 3)
+$tblTab1.Controls.Add($grpPermisos, 0, 5)
 
 $tblPermisosInner = New-Object System.Windows.Forms.TableLayoutPanel
 $tblPermisosInner.Dock = [System.Windows.Forms.DockStyle]::Fill
@@ -1504,6 +1860,16 @@ $btnProcessBatch.FlatStyle = [System.Windows.Forms.FlatStyle]::Flat
 $btnProcessBatch.Font = New-Object System.Drawing.Font("Segoe UI", 9, [System.Drawing.FontStyle]::Bold)
 $btnProcessBatch.Cursor = [System.Windows.Forms.Cursors]::Hand
 $pnlBatchTools.Controls.Add($btnProcessBatch)
+
+$lblBatchTip = New-Object System.Windows.Forms.Label
+$lblBatchTip.Text = "  Edita directamente en la tabla: Correo, Área (Puesto), Centro de Costos, Líder, Teléfono, Caducidad (Nunca o AAAA-MM-DD), Sede y VPN."
+$lblBatchTip.Dock = [System.Windows.Forms.DockStyle]::Fill
+$lblBatchTip.TextAlign = [System.Drawing.ContentAlignment]::MiddleLeft
+$lblBatchTip.Font = New-Object System.Drawing.Font("Segoe UI", 8)
+$lblBatchTip.ForeColor = [System.Drawing.Color]::FromArgb(71, 85, 105)
+$pnlBatchTools.Controls.Add($lblBatchTip)
+$lblBatchTip.BringToFront()
+
 # Tab 3 - Fila 2: DataGridView Interactivo y Editable con Dropdowns por Fila
 $gridBatch = New-Object System.Windows.Forms.DataGridView
 $gridBatch.Dock = [System.Windows.Forms.DockStyle]::Fill
@@ -1523,16 +1889,27 @@ $gridBatch.add_DataError({
 $tblTab3.Controls.Add($gridBatch, 0, 2)
 
 # Columnas del DataGridView
-$colCed = New-Object System.Windows.Forms.DataGridViewTextBoxColumn; $colCed.Name = "Cedula"; $colCed.HeaderText = "Cédula"; $colCed.Width = 90; [void]$gridBatch.Columns.Add($colCed)
-$colNom = New-Object System.Windows.Forms.DataGridViewTextBoxColumn; $colNom.Name = "Nombre"; $colNom.HeaderText = "Nombre Completo"; $colNom.Width = 200; [void]$gridBatch.Columns.Add($colNom)
-$colUsr = New-Object System.Windows.Forms.DataGridViewTextBoxColumn; $colUsr.Name = "Usuario"; $colUsr.HeaderText = "Usuario de Dominio"; $colUsr.Width = 140; [void]$gridBatch.Columns.Add($colUsr)
-$colCrg = New-Object System.Windows.Forms.DataGridViewTextBoxColumn; $colCrg.Name = "Cargo"; $colCrg.HeaderText = "Cargo"; $colCrg.Width = 150; [void]$gridBatch.Columns.Add($colCrg)
+$colCed = New-Object System.Windows.Forms.DataGridViewTextBoxColumn; $colCed.Name = "Cedula"; $colCed.HeaderText = "Documento (employeeID)"; $colCed.Width = 105; [void]$gridBatch.Columns.Add($colCed)
+$colNom = New-Object System.Windows.Forms.DataGridViewTextBoxColumn; $colNom.Name = "Nombre"; $colNom.HeaderText = "Nombre Completo"; $colNom.Width = 195; [void]$gridBatch.Columns.Add($colNom)
+$colUsr = New-Object System.Windows.Forms.DataGridViewTextBoxColumn; $colUsr.Name = "Usuario"; $colUsr.HeaderText = "Usuario de Dominio"; $colUsr.Width = 135; [void]$gridBatch.Columns.Add($colUsr)
+$colMail = New-Object System.Windows.Forms.DataGridViewTextBoxColumn; $colMail.Name = "Correo"; $colMail.HeaderText = "Correo Aliar"; $colMail.Width = 180; [void]$gridBatch.Columns.Add($colMail)
+$colCrg = New-Object System.Windows.Forms.DataGridViewTextBoxColumn; $colCrg.Name = "Cargo"; $colCrg.HeaderText = "Cargo (para Desc.)"; $colCrg.Width = 145; [void]$gridBatch.Columns.Add($colCrg)
+
+# Área (Puesto en AD) Dropdown Column
+$colArea = New-Object System.Windows.Forms.DataGridViewComboBoxColumn
+$colArea.Name = "Area"
+$colArea.HeaderText = "Área (Puesto AD)"
+$colArea.Width = 155
+$colArea.DisplayStyle = [System.Windows.Forms.DataGridViewComboBoxDisplayStyle]::ComboBox
+$colArea.FlatStyle = [System.Windows.Forms.FlatStyle]::Flat
+$global:AreasAliar | ForEach-Object { [void]$colArea.Items.Add($_) }
+[void]$gridBatch.Columns.Add($colArea)
 
 # Sede Dropdown Column
 $colSede = New-Object System.Windows.Forms.DataGridViewComboBoxColumn
 $colSede.Name = "Sede"
-$colSede.HeaderText = "Sede / Ubicación (OU)"
-$colSede.Width = 160
+$colSede.HeaderText = "Sede / Oficina (OU)"
+$colSede.Width = 140
 $colSede.DisplayStyle = [System.Windows.Forms.DataGridViewComboBoxDisplayStyle]::ComboBox
 $colSede.FlatStyle = [System.Windows.Forms.FlatStyle]::Flat
 $global:SedesCodigos | ForEach-Object { [void]$colSede.Items.Add($_) }
@@ -1542,18 +1919,23 @@ $global:SedesOUs | ForEach-Object { if (-not $colSede.Items.Contains($_)) { [voi
 # Departamento Dropdown Column
 $colDpt = New-Object System.Windows.Forms.DataGridViewComboBoxColumn
 $colDpt.Name = "Departamento"
-$colDpt.HeaderText = "Departamento"
-$colDpt.Width = 170
+$colDpt.HeaderText = "Departamento (AD)"
+$colDpt.Width = 165
 $colDpt.DisplayStyle = [System.Windows.Forms.DataGridViewComboBoxDisplayStyle]::ComboBox
 $colDpt.FlatStyle = [System.Windows.Forms.FlatStyle]::Flat
 $global:DepartamentosAliar | ForEach-Object { [void]$colDpt.Items.Add($_) }
 [void]$gridBatch.Columns.Add($colDpt)
 
+$colCC = New-Object System.Windows.Forms.DataGridViewTextBoxColumn; $colCC.Name = "CentroCostos"; $colCC.HeaderText = "Centro de Costos"; $colCC.Width = 125; [void]$gridBatch.Columns.Add($colCC)
+$colMgr = New-Object System.Windows.Forms.DataGridViewTextBoxColumn; $colMgr.Name = "Lider"; $colMgr.HeaderText = "Líder / Admin"; $colMgr.Width = 145; [void]$gridBatch.Columns.Add($colMgr)
+$colTel = New-Object System.Windows.Forms.DataGridViewTextBoxColumn; $colTel.Name = "Contacto"; $colTel.HeaderText = "Teléfono"; $colTel.Width = 100; [void]$gridBatch.Columns.Add($colTel)
+$colExp = New-Object System.Windows.Forms.DataGridViewTextBoxColumn; $colExp.Name = "Caducidad"; $colExp.HeaderText = "Caducidad (Nunca/Fecha)"; $colExp.Width = 140; [void]$gridBatch.Columns.Add($colExp)
+
 # Perfil Web Dropdown Column
 $colPrf = New-Object System.Windows.Forms.DataGridViewComboBoxColumn
 $colPrf.Name = "PerfilWeb"
 $colPrf.HeaderText = "Perfil de Navegacion Web"
-$colPrf.Width = 180
+$colPrf.Width = 175
 $colPrf.DisplayStyle = [System.Windows.Forms.DataGridViewComboBoxDisplayStyle]::ComboBox
 $colPrf.FlatStyle = [System.Windows.Forms.FlatStyle]::Flat
 $global:PerfilesWeb | ForEach-Object { [void]$colPrf.Items.Add($_) }
@@ -1563,7 +1945,7 @@ $global:PerfilesWeb | ForEach-Object { [void]$colPrf.Items.Add($_) }
 $colVpn = New-Object System.Windows.Forms.DataGridViewCheckBoxColumn
 $colVpn.Name = "Vpn"
 $colVpn.HeaderText = "Acceso VPN"
-$colVpn.Width = 85
+$colVpn.Width = 80
 $colVpn.ThreeState = $false
 $colVpn.TrueValue = $true
 $colVpn.FalseValue = $false
@@ -1571,7 +1953,7 @@ $colVpn.DefaultCellStyle.NullValue = $true
 $colVpn.FlatStyle = [System.Windows.Forms.FlatStyle]::Flat
 [void]$gridBatch.Columns.Add($colVpn)
 
-$colClv = New-Object System.Windows.Forms.DataGridViewTextBoxColumn; $colClv.Name = "Clave"; $colClv.HeaderText = "Clave Temporal"; $colClv.Width = 100; [void]$gridBatch.Columns.Add($colClv)
+$colClv = New-Object System.Windows.Forms.DataGridViewTextBoxColumn; $colClv.Name = "Clave"; $colClv.HeaderText = "Clave Temporal"; $colClv.Width = 95; [void]$gridBatch.Columns.Add($colClv)
 $colEst = New-Object System.Windows.Forms.DataGridViewTextBoxColumn; $colEst.Name = "EstadoDA"; $colEst.HeaderText = "Estado en Active Directory"; $colEst.Width = 170; [void]$gridBatch.Columns.Add($colEst)
 
 # Tab 3 - Fila 3: Barra inferior de Resumen y Exportacion
@@ -1651,16 +2033,16 @@ $tblCardInner.Dock = [System.Windows.Forms.DockStyle]::Fill
 $tblCardInner.ColumnCount = 1
 $tblCardInner.RowCount = 6
 [void]$tblCardInner.ColumnStyles.Add((New-Object System.Windows.Forms.ColumnStyle([System.Windows.Forms.SizeType]::Percent, 100)))
-[void]$tblCardInner.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::Absolute, 26))) # Nombre
-[void]$tblCardInner.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::Absolute, 22))) # Cuenta
-[void]$tblCardInner.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::Absolute, 22))) # Detalles
-[void]$tblCardInner.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::Absolute, 26))) # Badge (26px para evitar cualquier corte)
+[void]$tblCardInner.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::Absolute, 26))) # Nombre para mostrar
+[void]$tblCardInner.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::Absolute, 22))) # Cuenta y Correo
+[void]$tblCardInner.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::Absolute, 54))) # Detalles AD (Desc, Oficina, Area, CC, Lider, Expira, employeeID)
+[void]$tblCardInner.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::Absolute, 26))) # Badge
 [void]$tblCardInner.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::Absolute, 22))) # Titulo grupos
 [void]$tblCardInner.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::Percent, 100))) # ListBox
 $pnlCardSummary.Controls.Add($tblCardInner)
 
 $lblSumDisplayName = New-Object System.Windows.Forms.Label
-$lblSumDisplayName.Text = "Nombre del Colaborador - SEDE"
+$lblSumDisplayName.Text = "Nombre Completo del Colaborador"
 $lblSumDisplayName.Font = New-Object System.Drawing.Font("Segoe UI", 10.5, [System.Drawing.FontStyle]::Bold)
 $lblSumDisplayName.ForeColor = [System.Drawing.Color]::FromArgb(15, 23, 42)
 $lblSumDisplayName.Dock = [System.Windows.Forms.DockStyle]::Fill
@@ -1771,20 +2153,23 @@ function Update-AllOutputs {
     # ------------------ CASO PESTAÑA 1: CREAR INDIVIDUAL ------------------
     if ($tabControlLeft.SelectedIndex -eq 0) {
         $sam = $txtSam.Text.Trim()
-        $sedeCode = Get-SelectedSedeCode
+        $sedeInfo = Get-SelectedSedeInfo
+        $sedeCode = $sedeInfo.Code
+        $sedeOffice = Get-SedeOfficeName $sedeInfo
         
-        $firstParts = @(To-TitleCase $txtFirstName.Text.Trim(), To-TitleCase $txtMiddleName.Text.Trim()) | Where-Object { $_ }
-        $lastParts = @(To-TitleCase $txtLastName.Text.Trim(), To-TitleCase $txtSecondLastName.Text.Trim()) | Where-Object { $_ }
+        $firstParts = @((To-TitleCase $txtFirstName.Text.Trim()), (To-TitleCase $txtMiddleName.Text.Trim())) | Where-Object { $_ }
+        $lastParts = @((To-TitleCase $txtLastName.Text.Trim()), (To-TitleCase $txtSecondLastName.Text.Trim())) | Where-Object { $_ }
         $fullName = ("$($firstParts -join ' ') $($lastParts -join ' ')").Trim()
         
         if ($fullName) {
-            $lblSumDisplayName.Text = "$fullName - $sedeCode"
+            $lblSumDisplayName.Text = $fullName
         } else {
-            $lblSumDisplayName.Text = "Nombre del Colaborador - SEDE"
+            $lblSumDisplayName.Text = "Nombre Completo del Colaborador"
         }
         
+        $mailDisplay = if ($txtEmail.Text.Trim()) { $txtEmail.Text.Trim() } else { "-" }
         if ($sam) {
-            $lblSumUser.Text = "Usuario de Dominio: $sam"
+            $lblSumUser.Text = "Usuario de Dominio: $sam  |  Correo: $mailDisplay"
             
             # Búsqueda instantánea O(1) en diccionario sin lag
             $existing = $null
@@ -1812,10 +2197,13 @@ function Update-AllOutputs {
         }
         
         $ced = $txtEmployeeId.Text.Trim()
-        $crg = To-TitleCase $txtTitle.Text.Trim()
-        $dpt = if ($cmbDepartment.SelectedItem) { $cmbDepartment.SelectedItem.ToString() } else { "-" }
+        $descDisplay = if ($txtDescription.Text.Trim()) { $txtDescription.Text.Trim() } else { "-" }
+        $areaRawD = $cmbArea.Text.Trim(); $areaStdD = $global:AreasAliar | Where-Object { $_.ToLower() -eq $areaRawD.ToLower() } | Select-Object -First 1; $areaDisplay = if ($areaStdD) { $areaStdD } elseif ($areaRawD) { To-TitleCase $areaRawD } else { "-" }
+        $ccDisplay = if ($txtCostCenter.Text.Trim()) { $txtCostCenter.Text.Trim() } else { "-" }
+        $mgrDisplay = if ($cmbManager.Text.Trim()) { ($cmbManager.Text.Trim() -replace '\s*\([^()]+\)\s*$', '') } else { "-" }
+        $expDisplay = if ($rbCuentaExpira.Checked) { $dtpCuentaExpira.Value.ToString("yyyy-MM-dd") } else { "Nunca" }
         $passDisplay = if ($txtPass.Text.Trim()) { $txtPass.Text.Trim() } else { "Aliar2026*" }
-        $lblSumDetails.Text = "Cédula: $ced  |  Cargo: $crg  |  Clave: $passDisplay"
+        $lblSumDetails.Text = "Doc (employeeID): $ced  |  OU Destino: $($sedeInfo.OU)`r`nDesc: $descDisplay  |  Oficina: $sedeOffice`r`nÁrea: $areaDisplay  |  Líder: $mgrDisplay  |  Expira: $expDisplay"
         
         $lstSumGroups.BeginUpdate()
         $lstSumGroups.Items.Clear()
@@ -1956,6 +2344,41 @@ function Update-AllOutputs {
     }
 }
 
+$global:AutoSyncingFields = $false
+$global:ManualDescOverride = $false
+$global:ManualEmailOverride = $false
+
+function Sync-AutoDescription {
+    if ($global:ManualDescOverride) { return }
+    $global:AutoSyncingFields = $true
+    try {
+        $c = To-TitleCase $txtTitle.Text.Trim()
+        $sCode = Get-SelectedSedeCode
+        if ($c) {
+            $txtDescription.Text = "$c - $sCode"
+        } else {
+            $txtDescription.Text = ""
+        }
+    } finally {
+        $global:AutoSyncingFields = $false
+    }
+}
+
+function Sync-AutoEmail {
+    if ($global:ManualEmailOverride) { return }
+    $global:AutoSyncingFields = $true
+    try {
+        $s = $txtSam.Text.Trim()
+        if ($s) {
+            $txtEmail.Text = "$s@aliar.com.co"
+        } else {
+            $txtEmail.Text = ""
+        }
+    } finally {
+        $global:AutoSyncingFields = $false
+    }
+}
+
 # Auto-completar desde Gestión Humana (Tab 1)
 function Process-SmartPaste {
     $raw = $txtSmartPaste.Text.Trim()
@@ -1966,12 +2389,17 @@ function Process-SmartPaste {
     
     $parsed = Parse-AliarWorkerString $raw
     if ($parsed) {
+        $global:ManualDescOverride = $false
+        $global:ManualEmailOverride = $false
         $txtEmployeeId.Text = $parsed.Cedula
         $txtFirstName.Text = $parsed.PrimerNombre
         $txtMiddleName.Text = $parsed.SegundoNombre
         $txtLastName.Text = $parsed.PrimerApellido
         $txtSecondLastName.Text = $parsed.SegundoApellido
         $txtTitle.Text = $parsed.Cargo
+        if ($parsed.Telefono) { $txtPhone.Text = $parsed.Telefono }
+        if ($parsed.CentroCostos) { $txtCostCenter.Text = $parsed.CentroCostos }
+        if ($parsed.Lider) { $cmbManager.Text = $parsed.Lider }
         
         $firstClean = Clean-Text $parsed.PrimerNombre
         $lastClean = Clean-Text $parsed.PrimerApellido
@@ -1982,7 +2410,7 @@ function Process-SmartPaste {
             $txtPass.Text = Generate-RandomPassword
         }
         
-        # Auto-detección inteligente de sede y departamento
+        # Auto-detección inteligente de sede, área y departamento
         $inferred = Get-RoleInferredSettings $parsed.Cargo
         
         # Buscar si ya está registrado en AD para heredar su sede exacta
@@ -1994,9 +2422,9 @@ function Process-SmartPaste {
             $found = $global:UserLookupByName[$cleanSearch]
         }
         
-        $targetSedeCode = if ($found -and $found.sede) { $found.sede } else { $inferred.Sede }
+        $targetSedeCode = if ($parsed.Sede) { $parsed.Sede } elseif ($found -and $found.sede) { $found.sede } else { $inferred.Sede }
         if ($targetSedeCode) {
-            $cfg = $global:SedesConfig | Where-Object { $_.Code -eq $targetSedeCode -or $_.OU -eq $targetSedeCode -or $_.Label -like "*$targetSedeCode*" } | Select-Object -First 1
+            $cfg = Find-SedeConfigMatch $targetSedeCode
             if ($cfg) {
                 for ($i = 0; $i -lt $cmbSede.Items.Count; $i++) {
                     if ($cmbSede.Items[$i].ToString() -eq $cfg.Label -or $cmbSede.Items[$i].ToString().StartsWith($cfg.OU)) {
@@ -2007,11 +2435,30 @@ function Process-SmartPaste {
             }
         }
         
+        $targetArea = if ($parsed.Area) { $parsed.Area } else { $inferred.Area }
+        $areaIdx = -1
+        for ($i = 0; $i -lt $cmbArea.Items.Count; $i++) {
+            if ($cmbArea.Items[$i].ToString().ToLower() -eq $targetArea.ToLower()) {
+                $areaIdx = $i; break
+            }
+        }
+        if ($areaIdx -ge 0) { $cmbArea.SelectedIndex = $areaIdx } else { $cmbArea.Text = $targetArea }
+        
         for ($i = 0; $i -lt $cmbDepartment.Items.Count; $i++) {
             if ($cmbDepartment.Items[$i].ToString() -eq $inferred.Departamento) {
                 $cmbDepartment.SelectedIndex = $i
                 break
             }
+        }
+        
+        if ($parsed.Caducidad -and $parsed.Caducidad -ne "Nunca") {
+            $dtOut = [DateTime]::MinValue
+            if ([DateTime]::TryParse($parsed.Caducidad, [ref]$dtOut)) {
+                $rbCuentaExpira.Checked = $true
+                $dtpCuentaExpira.Value = $dtOut
+            }
+        } else {
+            $rbCuentaNunca.Checked = $true
         }
         
         # Perfil web auto-detectado
@@ -2022,6 +2469,8 @@ function Process-SmartPaste {
         
         $chkVpn.Checked = [bool]$inferred.Vpn
         
+        Sync-AutoDescription
+        Sync-AutoEmail
         Update-AllOutputs
     } else {
         [System.Windows.Forms.MessageBox]::Show("No se pudo interpretar el formato del texto.`nEjemplo válido: 12345678 PEPITO PEREZ RODRIGUEZ OPERARIO PLANTA", "Formato No Reconocido", [System.Windows.Forms.MessageBoxButtons]::OK, [System.Windows.Forms.MessageBoxIcon]::Warning)
@@ -2039,6 +2488,8 @@ $txtSmartPaste.add_KeyDown({
 })
 
 $btnSmartClear.add_Click({
+    $global:ManualDescOverride = $false
+    $global:ManualEmailOverride = $false
     $txtSmartPaste.Text = ""
     $txtFirstName.Text = ""
     $txtMiddleName.Text = ""
@@ -2046,10 +2497,18 @@ $btnSmartClear.add_Click({
     $txtSecondLastName.Text = ""
     $txtEmployeeId.Text = ""
     $txtTitle.Text = ""
+    $txtPhone.Text = ""
+    $txtDescription.Text = ""
+    $txtEmail.Text = ""
     $txtSam.Text = ""
     $txtPass.Text = "Aliar2026*"
+    $rbCuentaNunca.Checked = $true
+    $dtpCuentaExpira.Value = (Get-Date).AddMonths(6)
     $cmbSede.SelectedIndex = 0
+    if ($cmbArea.Items.Count -gt 0) { $cmbArea.SelectedIndex = 0 } else { $cmbArea.Text = "" }
     $cmbDepartment.SelectedIndex = 0
+    $txtCostCenter.Text = ""
+    $cmbManager.Text = ""
     $global:SelectedGroupNames.Clear()
     Refresh-CarpetasList
     Update-AllOutputs
@@ -2060,23 +2519,48 @@ $btnGenPass.add_Click({
     $txtPass.Text = Generate-RandomPassword
 })
 
-# Sincronizar SAM al escribir nombres o apellidos (sin duplicar llamadas a Update-AllOutputs)
+# Sincronizar SAM, Correo y Descripción al escribir nombres, cargo o sede
 $txtFirstName.add_TextChanged({ $txtSam.Text = Generate-SamAccount })
 $txtLastName.add_TextChanged({ $txtSam.Text = Generate-SamAccount })
 $txtMiddleName.add_TextChanged({ Update-AllOutputs })
 $txtSecondLastName.add_TextChanged({ Update-AllOutputs })
 $txtEmployeeId.add_TextChanged({ Update-AllOutputs })
-$txtTitle.add_TextChanged({ Update-AllOutputs })
+$txtTitle.add_TextChanged({ Sync-AutoDescription; Update-AllOutputs })
+$txtPhone.add_TextChanged({ Update-AllOutputs })
+$txtDescription.add_TextChanged({
+    if (-not $global:AutoSyncingFields) { $global:ManualDescOverride = $true }
+    Update-AllOutputs
+})
+$txtEmail.add_TextChanged({
+    if (-not $global:AutoSyncingFields) { $global:ManualEmailOverride = $true }
+    Update-AllOutputs
+})
 
 $txtFirstName.add_LostFocus({ if ($txtFirstName.Text) { $txtFirstName.Text = To-TitleCase $txtFirstName.Text } })
 $txtMiddleName.add_LostFocus({ if ($txtMiddleName.Text) { $txtMiddleName.Text = To-TitleCase $txtMiddleName.Text } })
 $txtLastName.add_LostFocus({ if ($txtLastName.Text) { $txtLastName.Text = To-TitleCase $txtLastName.Text } })
 $txtSecondLastName.add_LostFocus({ if ($txtSecondLastName.Text) { $txtSecondLastName.Text = To-TitleCase $txtSecondLastName.Text } })
-$txtTitle.add_LostFocus({ if ($txtTitle.Text) { $txtTitle.Text = To-TitleCase $txtTitle.Text } })
-$txtSam.add_TextChanged({ Update-AllOutputs })
+$txtTitle.add_LostFocus({ if ($txtTitle.Text) { $txtTitle.Text = To-TitleCase $txtTitle.Text; Sync-AutoDescription } })
+
+$txtSam.add_TextChanged({ Sync-AutoEmail; Update-AllOutputs })
 $txtPass.add_TextChanged({ Update-AllOutputs })
-$cmbSede.add_SelectedIndexChanged({ Update-AllOutputs })
+$cmbSede.add_SelectedIndexChanged({ Sync-AutoDescription; Update-AllOutputs })
+$cmbSede.add_TextChanged({ Sync-AutoDescription; Update-AllOutputs })
+$cmbArea.add_SelectedIndexChanged({ Update-AllOutputs })
+$cmbArea.add_TextChanged({ Update-AllOutputs })
 $cmbDepartment.add_SelectedIndexChanged({ Update-AllOutputs })
+$txtCostCenter.add_TextChanged({ Update-AllOutputs })
+$cmbManager.add_SelectedIndexChanged({ Update-AllOutputs })
+$cmbManager.add_TextChanged({ Update-AllOutputs })
+$rbCuentaNunca.add_CheckedChanged({
+    $dtpCuentaExpira.Enabled = $rbCuentaExpira.Checked
+    Update-AllOutputs
+})
+$rbCuentaExpira.add_CheckedChanged({
+    $dtpCuentaExpira.Enabled = $rbCuentaExpira.Checked
+    Update-AllOutputs
+})
+$dtpCuentaExpira.add_ValueChanged({ Update-AllOutputs })
 
 $rbPerfil1.add_CheckedChanged({ Update-AllOutputs })
 $rbPerfil2.add_CheckedChanged({ Update-AllOutputs })
@@ -2127,7 +2611,7 @@ $lstSearchResults.add_SelectedIndexChanged({
             # Consultar en vivo en Active Directory para obtener todas sus membresías reales
             if (Get-Command Get-ADUser -ErrorAction SilentlyContinue) {
                 try {
-                    $liveModel = Get-ADUser -Identity $userSam -Properties MemberOf, Department, Title, DistinguishedName -ErrorAction SilentlyContinue
+                    $liveModel = Get-ADUser -Identity $userSam -Properties MemberOf, Department, Title, Company, Manager, DistinguishedName -ErrorAction SilentlyContinue
                     if ($liveModel) {
                         if ($liveModel.MemberOf) {
                             $liveGrps = @($liveModel.MemberOf | ForEach-Object {
@@ -2137,7 +2621,11 @@ $lstSearchResults.add_SelectedIndexChanged({
                         }
                         if ($liveModel.Department) { $uObj.department = $liveModel.Department }
                         if ($liveModel.Title) { $uObj.title = $liveModel.Title }
-                        if ($liveModel.DistinguishedName -match 'OU=(AL_[^,]+)') {
+                        if ($liveModel.Company) { $uObj | Add-Member -NotePropertyName company -NotePropertyValue $liveModel.Company -Force }
+                        if ($liveModel.Manager -and ($liveModel.Manager -match '^CN=([^,]+)')) {
+                            $uObj | Add-Member -NotePropertyName manager -NotePropertyValue $matches[1] -Force
+                        }
+                        if ($liveModel.DistinguishedName -match 'OU=((?:AL_|PUNTOS_VENTA)[^,]*)') {
                             $cfg = $global:SedesConfig | Where-Object { $_.OU -eq $matches[1] } | Select-Object -First 1
                             if ($cfg) { $uObj.sede = $cfg.Code }
                         }
@@ -2167,7 +2655,7 @@ $btnClonarModelo.add_Click({
         # 1. Sede
         $targetSede = $uObj.sede
         if ($targetSede) {
-            $cfg = $global:SedesConfig | Where-Object { $_.Code -eq $targetSede -or $_.OU -eq $targetSede -or $_.Label -like "*$targetSede*" } | Select-Object -First 1
+            $cfg = Find-SedeConfigMatch $targetSede
             if ($cfg) {
                 for ($i = 0; $i -lt $cmbSede.Items.Count; $i++) {
                     if ($cmbSede.Items[$i].ToString() -eq $cfg.Label -or $cmbSede.Items[$i].ToString().StartsWith($cfg.OU)) {
@@ -2178,7 +2666,7 @@ $btnClonarModelo.add_Click({
             }
         }
         
-        # 2. Departamento
+        # 2. Departamento, Área (Puesto), Centro de Costos y Líder
         if ($uObj.department) {
             for ($i = 0; $i -lt $cmbDepartment.Items.Count; $i++) {
                 if ($cmbDepartment.Items[$i].ToString().ToLower() -eq $uObj.department.ToLower()) {
@@ -2186,6 +2674,23 @@ $btnClonarModelo.add_Click({
                     break
                 }
             }
+        }
+        if ($uObj.title) {
+            $areaMatched = $false
+            for ($i = 0; $i -lt $cmbArea.Items.Count; $i++) {
+                if ($cmbArea.Items[$i].ToString().ToLower() -eq $uObj.title.ToLower()) {
+                    $cmbArea.SelectedIndex = $i
+                    $areaMatched = $true
+                    break
+                }
+            }
+            if (-not $areaMatched) { $cmbArea.Text = To-TitleCase $uObj.title }
+        }
+        if ($uObj.PSObject.Properties['company'] -and $uObj.company) {
+            $txtCostCenter.Text = $uObj.company
+        }
+        if ($uObj.PSObject.Properties['manager'] -and $uObj.manager) {
+            $cmbManager.Text = $uObj.manager
         }
         
         # 3. Perfil Web
@@ -2570,9 +3075,17 @@ $btnProcessBatch.add_Click({
             
             # Auto-detección inteligente específica para este colaborador
             $inferred = Get-RoleInferredSettings $parsed.Cargo
-            $rowSede = $inferred.Sede
+            $rowSede = if ($parsed.Sede) { $parsed.Sede } else { $inferred.Sede }
             $rowDept = $inferred.Departamento
+            $rawRowArea = if ($parsed.Area) { $parsed.Area } else { $inferred.Area }
+            $stdRowArea = $global:AreasAliar | Where-Object { $_.ToLower() -eq $rawRowArea.ToLower() } | Select-Object -First 1
+            $rowArea = if ($stdRowArea) { $stdRowArea } else { $rawRowArea }
             $rowProfile = $inferred.PerfilWeb
+            $rowEmail = "$userSam@aliar.com.co"
+            $rowCC = if ($parsed.CentroCostos) { $parsed.CentroCostos } else { "" }
+            $rowLider = if ($parsed.Lider) { $parsed.Lider } else { "" }
+            $rowTel = if ($parsed.Telefono) { $parsed.Telefono } else { "" }
+            $rowExp = if ($parsed.Caducidad) { $parsed.Caducidad } else { "Nunca" }
             
             $firsts = @($parsed.PrimerNombre, $parsed.SegundoNombre) | Where-Object { $_ }
             $lasts = @($parsed.PrimerApellido, $parsed.SegundoApellido) | Where-Object { $_ }
@@ -2592,7 +3105,7 @@ $btnProcessBatch.add_Click({
             
             $estadoDA = "Disponible para Crear"
             if ($exists) {
-                $estadoDA = "Ya Registrado en DA ($($exists.sede))"
+                $estadoDA = if ($exists.sede) { "Ya Registrado en DA ($($exists.sede))" } else { "Ya Registrado en DA" }
                 if ($exists.sede -and ($global:SedesCodigos -contains $exists.sede)) {
                     $rowSede = $exists.sede
                 }
@@ -2602,13 +3115,16 @@ $btnProcessBatch.add_Click({
             }
             
             # Sanitizar valores contra las listas válidas de los ComboBoxColumn para evitar DataError
-                        if ($rowSede -and (-not $colSede.Items.Contains($rowSede))) {
+            if ($rowSede -and (-not $colSede.Items.Contains($rowSede))) {
                 [void]$colSede.Items.Add($rowSede)
             }
             if (-not $rowSede) { $rowSede = "CUN_PLENG" }
+            if ($rowArea -and (-not $colArea.Items.Contains($rowArea))) {
+                [void]$colArea.Items.Add($rowArea)
+            }
+            if (-not $rowArea) { $rowArea = "Producción Planta" }
             if (-not ($global:DepartamentosAliar -contains $rowDept)) { $rowDept = "Planta Engativá" }
             if (-not ($global:PerfilesWeb -contains $rowProfile)) { $rowProfile = "GR_Perfil_Muy_Restrictivo" }
-            
             
             $hasVpn = $true # Por defecto activado para todo el lote
             
@@ -2616,9 +3132,15 @@ $btnProcessBatch.add_Click({
                 $parsed.Cedula,
                 $fullDisplay,
                 $userSam,
+                $rowEmail,
                 $parsed.Cargo,
+                $rowArea,
                 $rowSede,
                 $rowDept,
+                $rowCC,
+                $rowLider,
+                $rowTel,
+                $rowExp,
                 $rowProfile,
                 $hasVpn,
                 $pass,
@@ -2775,18 +3297,25 @@ $btnExportCsvReport.add_Click({
         $csvRows = @()
         foreach ($row in $gridBatch.Rows) {
             $sedeCode = $row.Cells["Sede"].Value
-            $nomComp = "$($row.Cells['Nombre'].Value) - $sedeCode"
+            $nomComp = $row.Cells["Nombre"].Value
             $uSam = $row.Cells["Usuario"].Value
+            $uCargo = $row.Cells["Cargo"].Value
+            $descVal = if ($uCargo) { "$uCargo - $sedeCode" } else { $sedeCode }
             
             $vpnVal = if ([bool]$row.Cells["Vpn"].Value) { "SI" } else { "NO" }
             $csvRows += [PSCustomObject]@{
-                "Cedula" = $row.Cells["Cedula"].Value
+                "Documento (employeeID)" = $row.Cells["Cedula"].Value
                 "Nombre Completo" = $nomComp
                 "Usuario de Dominio" = $uSam
-                "Correo Corporativo" = "$uSam@aliar.com.co"
-                "Cargo" = $row.Cells["Cargo"].Value
+                "Correo Corporativo" = $row.Cells["Correo"].Value
+                "Descripcion AD" = $descVal
+                "Area (Puesto AD)" = $row.Cells["Area"].Value
                 "Sede" = $sedeCode
                 "Departamento" = $row.Cells["Departamento"].Value
+                "Centro de Costos" = $row.Cells["CentroCostos"].Value
+                "Lider / Administrador" = $row.Cells["Lider"].Value
+                "Contacto / Telefono" = $row.Cells["Contacto"].Value
+                "Caducidad Cuenta" = $row.Cells["Caducidad"].Value
                 "Perfil Web" = $row.Cells["PerfilWeb"].Value
                 "Acceso VPN" = $vpnVal
                 "Contrasena Temporal" = $row.Cells["Clave"].Value
@@ -2833,20 +3362,27 @@ function Sync-ADLive($showSuccessDialog = $false) {
                 Refresh-CarpetasList $txtFilterCarpetas.Text
                 Refresh-Tab2CarpetasList $txtTab2FilterCarpetas.Text
                 
-                # Descubrir en vivo la ruta base USUARIOS y cada OU AL_*
+                # Descubrir en vivo exclusivamente las OUs DENTRO de OU=USUARIOS (nunca OU=COMPUTADORES)
                 try {
-                    $liveOUs = Get-ADOrganizationalUnit -Filter "Name -like 'AL_*' -or Name -eq 'USUARIOS'" -ErrorAction SilentlyContinue
+                    $baseUsersOU = Get-ADOrganizationalUnit -Filter "Name -eq 'USUARIOS'" -ErrorAction SilentlyContinue | Where-Object { $_.DistinguishedName -like "*OU=E_ALIAR*" } | Select-Object -First 1
+                    if ($baseUsersOU) {
+                        $global:UsuariosBaseOU = $baseUsersOU.DistinguishedName
+                        $global:AD_OU_Map["USUARIOS"] = $baseUsersOU.DistinguishedName
+                    }
+                    $liveOUs = Get-ADOrganizationalUnit -SearchBase $global:UsuariosBaseOU -Filter * -ErrorAction SilentlyContinue
+                    $containerOnly = @("USUARIOS", "CUNDINAMARCA", "META", "SANTANDER_DISTRIBUIDORAS")
                     if ($liveOUs) {
                         foreach ($ou in $liveOUs) {
                             $global:AD_OU_Map[$ou.Name] = $ou.DistinguishedName
-                            if ($ou.Name -eq "USUARIOS") {
-                                $global:UsuariosBaseOU = $ou.DistinguishedName
-                            } elseif ($ou.Name.StartsWith("AL_")) {
+                            if (-not ($containerOnly -contains $ou.Name)) {
                                 $knownOU = $global:SedesConfig | Where-Object { $_.OU -eq $ou.Name }
-                                if (-not $knownOU) {
+                                if ($knownOU) {
+                                    $knownOU.DN = $ou.DistinguishedName
+                                } else {
                                     $newObj = [PSCustomObject]@{
                                         OU = $ou.Name
                                         Code = ($ou.Name -replace '^AL_', '')
+                                        DN = $ou.DistinguishedName
                                         Label = "$($ou.Name) (OU Detectada en DA)"
                                     }
                                     $global:SedesConfig += $newObj
@@ -2896,9 +3432,22 @@ $btnExecuteDirect.add_Click({
         $middle = To-TitleCase $txtMiddleName.Text.Trim()
         $secondLast = To-TitleCase $txtSecondLastName.Text.Trim()
         $ced = $txtEmployeeId.Text.Trim()
-        $title = To-TitleCase $txtTitle.Text.Trim()
-        $dept = if ($cmbDepartment.SelectedItem) { $cmbDepartment.SelectedItem.ToString() } else { "Planta Engativa" }
-        $sedeCode = Get-SelectedSedeCode
+        $cargo = To-TitleCase $txtTitle.Text.Trim()
+        $phone = $txtPhone.Text.Trim()
+        $email = $txtEmail.Text.Trim()
+        $areaRaw = $cmbArea.Text.Trim(); $areaStd = $global:AreasAliar | Where-Object { $_.ToLower() -eq $areaRaw.ToLower() } | Select-Object -First 1; $area = if ($areaStd) { $areaStd } else { To-TitleCase $areaRaw }
+        $dept = if ($cmbDepartment.SelectedItem) { $cmbDepartment.SelectedItem.ToString() } else { $cmbDepartment.Text.Trim() }
+        $costCenter = $txtCostCenter.Text.Trim()
+        $mgrInput = $cmbManager.Text.Trim()
+        $mgrSam = Resolve-ADManagerIdentity $mgrInput
+        $sedeInfo = Get-SelectedSedeInfo
+        $sedeCode = $sedeInfo.Code
+        $officeName = Get-SedeOfficeName $sedeInfo
+        $desc = if ($txtDescription.Text.Trim()) { $txtDescription.Text.Trim() } elseif ($cargo) { "$cargo - $sedeCode" } else { $sedeCode }
+        $isContractorExp = $rbCuentaExpira.Checked
+        $expDate = $dtpCuentaExpira.Value.Date
+        $expText = if ($isContractorExp) { "Fin de: $($expDate.ToString('yyyy-MM-dd'))" } else { "Nunca (Vinculado)" }
+        
         $pass = $txtPass.Text.Trim()
         if (-not $pass) {
             $pass = "Aliar2026*"
@@ -2913,19 +3462,31 @@ $btnExecuteDirect.add_Click({
         
         $firstParts = @($first, $middle) | Where-Object { $_ }
         $lastParts = @($last, $secondLast) | Where-Object { $_ }
-        $displayName = ("$($firstParts -join ' ') $($lastParts -join ' ') - $sedeCode").Trim()
+        $displayName = ("$($firstParts -join ' ') $($lastParts -join ' ')").Trim()
+        $givenName = ($firstParts -join ' ').Trim()
+        $surname = ($lastParts -join ' ').Trim()
         
-        $sedeInfo = Get-SelectedSedeInfo
         $targetOU = Get-TargetOUPath $sedeInfo.OU
+        $mgrConfirm = if ($mgrSam) { "$mgrInput -> $mgrSam" } elseif ($mgrInput) { "$mgrInput (no encontrado en AD, se omitirá)" } else { "(Sin especificar)" }
         $msgConfirm = "¿Confirma la creación del usuario en Active Directory?`n`n" +
-                      "Colaborador: $displayName`n" +
+                      "--- GENERAL ---`n" +
+                      "Nombre completo (DisplayName / CN): $displayName`n" +
+                      "Nombres / Apellidos: $givenName / $surname`n" +
+                      "Descripción AD: $desc`n" +
+                      "Oficina (Sede): $officeName`n" +
+                      "Contacto (Teléfono): $(if ($phone) { $phone } else { '-' })`n" +
+                      "Correo Aliar: $(if ($email) { $email } else { '-' })`n`n" +
+                      "--- CUENTA Y ATRIBUTOS ---`n" +
                       "Usuario de Dominio: $sam`n" +
-                      "Cédula: $ced`n" +
-                      "Cargo: $title`n" +
-                      "Sede / Ubicación: $($sedeInfo.Label)`n" +
-                      "Ruta en Active Directory: $targetOU`n" +
-                      "Departamento: $dept`n" +
-                      "Contraseña Temporal: $pass`n" +
+                      "Documento (employeeID): $ced`n" +
+                      "Caducidad de Cuenta: $expText`n" +
+                      "Contraseña Temporal: $pass`n`n" +
+                      "--- ORGANIZACIÓN ---`n" +
+                      "Área (Puesto AD): $(if ($area) { $area } else { '-' })`n" +
+                      "Departamento: $(if ($dept) { $dept } else { '-' })`n" +
+                      "Centro de Costos (Organización): $(if ($costCenter) { $costCenter } else { '-' })`n" +
+                      "Líder (Administrador): $mgrConfirm`n" +
+                      "Ubicación OU: $targetOU`n" +
                       "Membresías a asignar: $($targetGroups.Count) grupos"
         
                 # Validación de duplicidad: Verificar si ya existe en Active Directory
@@ -2969,20 +3530,34 @@ $btnExecuteDirect.add_Click({
             $targetOU = Get-TargetOUPath $sedeInfo.OU
             
             $secPass = ConvertTo-SecureString $pass -AsPlainText -Force
-            New-ADUser -Name $displayName `
-                       -GivenName ("$first $middle").Trim() `
-                       -Surname ("$last $secondLast").Trim() `
-                       -DisplayName $displayName `
-                       -SamAccountName $sam `
-                       -UserPrincipalName "$sam@aliar.com.co" `
-                       -Department $dept `
-                       -Title $title `
-                       -EmployeeID $ced `
-                       -Path $targetOU `
-                       -AccountPassword $secPass `
-                       -Enabled $true `
-                       -ChangePasswordAtLogon $true `
-                       -PasswordNeverExpires $false
+            $adParams = @{
+                Name                  = $displayName
+                GivenName             = $givenName
+                Surname               = $surname
+                DisplayName           = $displayName
+                SamAccountName        = $sam
+                UserPrincipalName     = "$sam@aliar.com.co"
+                EmployeeID            = $ced
+                Path                  = $targetOU
+                AccountPassword       = $secPass
+                Enabled               = $true
+                ChangePasswordAtLogon = $true
+                PasswordNeverExpires  = $false
+            }
+            if ($desc)       { $adParams["Description"]  = $desc }
+            if ($officeName) { $adParams["Office"]       = $officeName }
+            if ($phone)      { $adParams["OfficePhone"]  = $phone }
+            if ($email)      { $adParams["EmailAddress"] = $email }
+            if ($area)       { $adParams["Title"]        = $area }
+            if ($dept)       { $adParams["Department"]   = $dept }
+            if ($costCenter) { $adParams["Company"]      = $costCenter }
+            if ($mgrSam)     { $adParams["Manager"]      = $mgrSam }
+            if ($isContractorExp) {
+                # En ADUC "Fin de: fecha" equivale a medianoche del día siguiente para permitir acceso todo ese día
+                $adParams["AccountExpirationDate"] = $expDate.AddDays(1)
+            }
+            
+            New-ADUser @adParams
             
             $assignedCount = 0
             $failedGroups = @()
@@ -3112,6 +3687,7 @@ $btnExecuteDirect.add_Click({
     }
     # ------------------ CASO PESTAÑA 3: CARGA MASIVA MULTI-CARGO ------------------
     elseif ($tabControlLeft.SelectedIndex -eq 2) {
+        $gridBatch.EndEdit()
         if ($gridBatch.Rows.Count -eq 0) {
             [System.Windows.Forms.MessageBox]::Show("No hay colaboradores en la tabla masiva para crear. Carga o procesa una lista primero.", "Aviso", [System.Windows.Forms.MessageBoxButtons]::OK, [System.Windows.Forms.MessageBoxIcon]::Warning)
             return
@@ -3149,38 +3725,66 @@ $btnExecuteDirect.add_Click({
             }
             $createdOk = 0
             foreach ($row in $availableRows) {
-                $ced = $row.Cells["Cedula"].Value
-                $uBaseName = $row.Cells["Nombre"].Value
-                $uSam = $row.Cells["Usuario"].Value
-                $uCargo = $row.Cells["Cargo"].Value
-                $uSede = $row.Cells["Sede"].Value
-                $uDept = $row.Cells["Departamento"].Value
+                $ced = "$($row.Cells['Cedula'].Value)".Trim()
+                $uBaseName = "$($row.Cells['Nombre'].Value)".Trim()
+                $uSam = "$($row.Cells['Usuario'].Value)".Trim()
+                $uEmail = "$($row.Cells['Correo'].Value)".Trim()
+                $uCargo = "$($row.Cells['Cargo'].Value)".Trim()
+                $uAreaRaw = "$($row.Cells['Area'].Value)".Trim(); $uAreaStd = $global:AreasAliar | Where-Object { $_.ToLower() -eq $uAreaRaw.ToLower() } | Select-Object -First 1; $uArea = if ($uAreaStd) { $uAreaStd } else { To-TitleCase $uAreaRaw }
+                $uSede = "$($row.Cells['Sede'].Value)".Trim()
+                $uDept = "$($row.Cells['Departamento'].Value)".Trim()
+                $uCC = "$($row.Cells['CentroCostos'].Value)".Trim()
+                $uLider = "$($row.Cells['Lider'].Value)".Trim()
+                $uTel = "$($row.Cells['Contacto'].Value)".Trim()
+                $uExpRaw = "$($row.Cells['Caducidad'].Value)".Trim()
                 $uProfile = $row.Cells["PerfilWeb"].Value
                 $isVpn = [bool]$row.Cells["Vpn"].Value
-                $uPass = $row.Cells["Clave"].Value
+                $uPass = "$($row.Cells['Clave'].Value)".Trim()
+                if (-not $uPass) { $uPass = "Aliar2026*" }
                 
-                $uBaseName = To-TitleCase $uBaseName
+                $nameParts = Split-PersonNameParts $uBaseName
+                $uFullName = $nameParts.FullName
                 $uCargo = To-TitleCase $uCargo
                 $rowSedeCode = $uSede
-                $foundCfg = $global:SedesConfig | Where-Object { $_.OU -eq $uSede -or $_.Code -eq $uSede -or $_.Label -eq $uSede } | Select-Object -First 1
+                $foundCfg = Find-SedeConfigMatch $uSede
                 if ($foundCfg) { $rowSedeCode = $foundCfg.Code }
-                $dNameWithSede = "$uBaseName - $rowSedeCode"
+                $uOffice = Get-SedeOfficeName $foundCfg
+                $uDesc = if ($uCargo) { "$uCargo - $rowSedeCode" } else { $rowSedeCode }
+                $uMgrSam = Resolve-ADManagerIdentity $uLider
                 $targetOU = Get-TargetOUPath $uSede
                 
                 try {
                     $secPass = ConvertTo-SecureString $uPass -AsPlainText -Force
-                    New-ADUser -Name $dNameWithSede `
-                               -DisplayName $dNameWithSede `
-                               -SamAccountName $uSam `
-                               -UserPrincipalName "$uSam@aliar.com.co" `
-                               -Department $uDept `
-                               -Title $uCargo `
-                               -EmployeeID $ced `
-                               -Path $targetOU `
-                               -AccountPassword $secPass `
-                               -Enabled $true `
-                               -ChangePasswordAtLogon $true `
-                               -PasswordNeverExpires $false
+                    $adBatchParams = @{
+                        Name                  = $uFullName
+                        GivenName             = $nameParts.GivenName
+                        Surname               = $nameParts.Surname
+                        DisplayName           = $uFullName
+                        SamAccountName        = $uSam
+                        UserPrincipalName     = "$uSam@aliar.com.co"
+                        Path                  = $targetOU
+                        AccountPassword       = $secPass
+                        Enabled               = $true
+                        ChangePasswordAtLogon = $true
+                        PasswordNeverExpires  = $false
+                    }
+                    if ($ced)     { $adBatchParams["EmployeeID"]   = $ced }
+                    if ($uDesc)   { $adBatchParams["Description"]  = $uDesc }
+                    if ($uOffice) { $adBatchParams["Office"]       = $uOffice }
+                    if ($uTel)    { $adBatchParams["OfficePhone"]  = $uTel }
+                    if ($uEmail)  { $adBatchParams["EmailAddress"] = $uEmail }
+                    if ($uArea)   { $adBatchParams["Title"]        = $uArea }
+                    if ($uDept)   { $adBatchParams["Department"]   = $uDept }
+                    if ($uCC)     { $adBatchParams["Company"]      = $uCC }
+                    if ($uMgrSam) { $adBatchParams["Manager"]      = $uMgrSam }
+                    if ($uExpRaw -and $uExpRaw -ne "Nunca") {
+                        $parsedExp = [DateTime]::MinValue
+                        if ([DateTime]::TryParse($uExpRaw, [ref]$parsedExp)) {
+                            $adBatchParams["AccountExpirationDate"] = $parsedExp.Date.AddDays(1)
+                        }
+                    }
+                    
+                    New-ADUser @adBatchParams
                     
                     if ($uProfile) {
                         for ($retry = 0; $retry -lt 3; $retry++) {

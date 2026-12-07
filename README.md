@@ -27,8 +27,12 @@ git pull
 ## Funcionalidades Principales
 
 ### 1. Creación Individual (Nuevo Colaborador)
-- **Pegado Inteligente:** Procesa cadenas de texto recibidas de Gestión Humana (ejemplo: `1013687966 JOSE ANGEL ROMERO GUERRERO OPERARIO PLANTA`), separando automáticamente la cédula, asignando nombres y cargo en Tipo Título (`Jose Angel Romero Guerrero`, `Operario Planta`), identificando la Sede en mayúscula sostenida (`CUN_PLENG`) y generando el usuario de dominio (`jose.romero`).
-- **Clonación desde Modelo:** Permite buscar a un colaborador existente en el Directorio Activo para heredar en tiempo real su Sede, Departamento, Perfil Web (`GR_Perfil_*`), acceso VPN (`GR_VPN_SSL`) y la totalidad de sus membresías y carpetas departamentales.
+- **Pegado Inteligente:** Procesa cadenas de texto recibidas de Gestión Humana (ejemplo: `1013687966 JOSE ANGEL ROMERO GUERRERO OPERARIO PLANTA`), separando automáticamente el documento (`employeeID`), asignando nombres y apellidos en Tipo Título (`Jose Angel Romero Guerrero`) como Nombre para mostrar (`DisplayName`), generando la Descripción AD (`Cargo - SEDE`), identificando la Sede/Oficina, Correo Aliar y generando el usuario de dominio (`jose.romero`).
+- **Formulario Organizado por Pestañas AD:**
+  - **General:** Nombres, Apellidos, Documento (`employeeID`), Cargo / Descripción AD (`Cargo - SEDE`), Sede (`Oficina`), Contacto (`Teléfono`) y Correo Aliar (`mail`).
+  - **Cuenta:** Usuario de dominio (`SamAccountName` y `UserPrincipalName`), contraseña temporal y vigencia (`Nunca` para vinculados o fecha `Fin de` para contratistas).
+  - **Organización:** Área (`Puesto` en AD, ej. `Tesorería`, `Mantenimiento`), Departamento, Centro de Costos (`Organización` en AD) y Líder (`Administrador`).
+- **Clonación desde Modelo:** Permite buscar a un colaborador existente en el Directorio Activo para heredar en tiempo real su Sede, Departamento, Área, Centro de Costos, Líder, Perfil Web (`GR_Perfil_*`), acceso VPN (`GR_VPN_SSL`) y la totalidad de sus membresías y carpetas departamentales.
 - **Copia de Credenciales:** Genera en el portapapeles el formato directo para notificación:
   ```text
   Usuario de dominio: nombre.apellido
@@ -41,13 +45,12 @@ git pull
 - Homologación de permisos tomando como referencia a otro colaborador del área o sede.
 
 ### 3. Carga Masiva (Lotes de Personal)
-- Cuadrícula interactiva para aprovisionar lotes de colaboradores.
-- Casilla de acceso VPN individual por fila (habilitada por defecto).
+- Cuadrícula interactiva editable con soporte completo de atributos AD (Documento `employeeID`, Correo, Cargo, Área/Puesto, Sede/Oficina, Departamento, Centro de Costos, Líder, Teléfono, Caducidad, Perfil Web y Acceso VPN).
 - Copia consolidada de credenciales para entrega a Gestión Humana.
 - Exportación del reporte final a formato CSV compatible con Microsoft Excel.
 
 ### 4. Soporte Oficial de Sedes y Unidades Organizativas (OU)
-- Enlace directo con las 33 Unidades Organizativas oficiales del dominio `aliar.com.co` (Cundinamarca, Meta, Santander, Antioquia, Atlántico y demás regionales).
+- Enlace directo y sincronización exclusiva bajo `OU=USUARIOS,OU=E_ALIAR,DC=aliar,DC=com,DC=co` con las 23 Unidades Organizativas oficiales del dominio `aliar.com.co` (Cundinamarca, Meta, Santander/Distribuidoras, Puntos de Venta, Practicantes, Externos, Nexo e Inactivos).
 
 ---
 

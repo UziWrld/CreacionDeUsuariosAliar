@@ -21,17 +21,16 @@ Todas las cuentas de usuario de la organizacion se aprovisionan de forma estruct
 dentro de su respectiva Unidad Organizativa bajo la ruta corporativa:
 OU=USUARIOS,OU=E_ALIAR,DC=aliar,DC=com,DC=co
 
-La aplicacion incluye y sincroniza en vivo las 33 Unidades Organizativas oficiales:
+La aplicacion incluye y sincroniza en vivo las 23 Unidades Organizativas oficiales
+ubicadas exclusivamente bajo OU=USUARIOS,OU=E_ALIAR,DC=aliar,DC=com,DC=co:
 
-CUNDINAMARCA Y BOGOTA:
+CUNDINAMARCA Y BOGOTA (OU=CUNDINAMARCA,OU=USUARIOS):
 - AL_CUN_PL_ENGATIVA (Planta Engativa Bogota - CUN_PLENG)
 - AL_CUN_PL_GUADALUPE (Planta Guadalupe Cundinamarca - CUN_PLGUA)
 - AL_CUN_DIST_BOGOTA (Distribucion Bogota - CUN_DISBOG)
-- AL_CUN_DIST_PALOQUEMAO (Distribucion Paloquemao - CUN_DISPLQ)
 - AL_CUN_ADMON_BOGOTA (Administracion Bogota - CUN_ADM)
-- AL_CUN_PV_CUNDINAMARCA (Puntos de Venta Cundinamarca y Bogota - CUN_PV)
 
-META, PUERTO GAITAN Y VILLAVICENCIO:
+META, PUERTO GAITAN Y VILLAVICENCIO (OU=META,OU=USUARIOS):
 - AL_MET_FRIGORIFICO (Planta Frigorifico Puerto Gaitan - MET_FRIG)
 - AL_MET_PL_AGROINDUSTRIALES (Plantas Agroindustriales Alimentos - MET_PLAGR)
 - AL_MET_PORCICULTURA (Granjas Porcicultura La Fazenda - MET_PORCI)
@@ -42,31 +41,17 @@ META, PUERTO GAITAN Y VILLAVICENCIO:
 - AL_MET_OBRAS_CIVILES (Obras Civiles y Construccion Meta - MET_OBRAS)
 - AL_MET_ADMON_FINCAS (Administracion Fincas La Fazenda - MET_ADM)
 - AL_MET_DIST_VILLAVICENCIO (Distribucion Villavicencio - MET_DISVIL)
-- AL_MET_PV_META (Puntos de Venta Meta y Llanos - MET_PV)
 
-SANTANDER, BUCARAMANGA Y PIEDECUESTA:
+SANTANDER, ANTIOQUIA Y ATLANTICO (OU=SANTANDER_DISTRIBUIDORAS,OU=USUARIOS):
 - AL_SAN_OFICINA_PPAL (Oficina Principal Piedecuesta - SAN_OFPP)
 - AL_SAN_DIST_BMANGA (Distribucion Bucaramanga - SAN_DISBGA)
-- AL_SAN_PV_SANTANDER (Puntos de Venta Santander - SAN_PV)
-
-ANTIOQUIA Y MEDELLIN:
 - AL_ANT_DIST_MEDELLIN (Distribucion Medellin - ANT_DISMED)
-- AL_ANT_PV_ANTIOQUIA (Puntos de Venta Antioquia - ANT_PV)
-
-ATLANTICO Y BARRANQUILLA:
 - AL_ATL_DIST_BARRANQUILLA (Distribucion Barranquilla - ATL_DISBQA)
-- AL_ATL_PV_ATLANTICO (Puntos de Venta Atlantico - ATL_PV)
 
-OTRAS REGIONALES:
-- AL_CES_PV_CESAR (Puntos de Venta Cesar / Valledupar - CES_PV)
-- AL_CAS_PV_CASANARE (Puntos de Venta Casanare / Yopal / Villanueva - CAS_PV)
-- AL_BOL_PV_BOLIVAR (Puntos de Venta Bolivar / Cartagena - BOL_PV)
-- AL_VIC_ADMON_FINCAS (Administracion Fincas Vichada - VIC_ADMON)
-
-CUENTAS CORPORATIVAS Y ESPECIALES:
-- AL_PRACTICANTES (Practicantes y Aprendices SENA - PRACTICANTES)
+PUNTOS DE VENTA Y CUENTAS DIRECTAS (OU=USUARIOS):
+- PUNTOS_VENTA (Puntos de Venta Todas las Regionales - PV)
+- AL_PRACTICANTES (Practicantes y Aprendices SENA - PRACTICANTE)
 - AL_EXTERNOS (Personal Externo y Contratistas - EXTERNOS)
-- AL_ESPECIALES (Cuentas y Servicios Especiales - ESPECIALES)
 - AL_NEXO (Usuarios Nexo y Servicios Centralizados - NEXO)
 - AL_INACTIVOS (Usuarios Retirados o Inactivos - INACTIVOS)
 
@@ -81,12 +66,17 @@ por Gestion Humana:
      12345678 PEPITO PEREZ RODRIGUEZ OPERARIO PLANTA
 
    - Presiona Enter o el boton [ Auto-Rellenar Formulario ]:
-     - Parsea Cedula, Nombres, Apellidos y Cargo.
-     - Asigna el nombre de usuario obligatorio: nombre.apellido (pepito.perez).
-     - Asigna la Sede oficial seleccionada y el departamento sugerido.
-     - Genera la contrasena temporal corporativa estandar (Aliar2026 con caracter final).
+     - Parsea Documento (employeeID), Nombres, Apellidos y Cargo.
+     - Organiza los campos en 3 bloques espejo de Active Directory:
+       - Bloque 1 General: Nombres, Apellidos, Nombre para mostrar (solo Nombre Completo),
+         Descripcion (Cargo - Sede abreviada), Oficina (Sede), Contacto y Correo Aliar.
+       - Bloque 2 Cuenta: Usuario de dominio (nombre.apellido), contrasena temporal y
+         vigencia (Nunca para vinculados o fecha Fin de para contratistas).
+       - Bloque 3 Organizacion: Area (Puesto en AD, ej. Tesoreria, Mantenimiento),
+         Departamento, Centro de Costos (Organizacion en AD) y Lider (Administrador).
+     - En Atributos Adicionales, guarda el numero de documento en el campo employeeID.
      - Control Anti-Duplicados: Verifica en tiempo real si el usuario o la
-       cuenta de red ya existen en Active Directory para impedir duplicados
+       cuenta ya existen en Active Directory para impedir duplicados
        accidentales. Si ya existe, alerta con los datos del usuario y sugiere
        gestionarlo en la Pestana 2.
 
@@ -181,9 +171,11 @@ distintas sedes, cargos o departamentos:
      - Valida en tiempo real contra Active Directory si cada cuenta ya existe
        ([Disponible para Crear] vs [Ya Registrado en DA]).
 
-3. Edicion Fila a Fila en la Tabla (Incluye Casilla de Acceso VPN):
-   - Las columnas Sede / Ubicacion (OU), Departamento y Perfil Web en la tabla son
-     desplegables interactivos directos con todas las opciones del dominio.
+3. Edicion Fila a Fila en la Tabla (Campos AD Completos y Acceso VPN):
+   - Permite editar directamente Documento (employeeID), Nombre Completo, Usuario de
+     Dominio, Correo Aliar, Cargo, Area (Puesto AD), Sede / Oficina (OU), Departamento,
+     Centro de Costos, Lider / Administrador, Telefono, Caducidad (Nunca o AAAA-MM-DD)
+     y Perfil Web.
    - Columna "Acceso VPN" (Casilla interactiva): Permite controlar
      exactamente a que colaboradores se les otorgara acceso remoto seguro (GR_VPN_SSL).
      - Al procesar el lote, el sistema activa la casilla de VPN por defecto.
@@ -200,9 +192,10 @@ distintas sedes, cargos o departamentos:
        segun la sede indicada en la tabla.
      - Se asigna su perfil web y su membresia al grupo corporativo GR_VPN_SSL
        si fue seleccionada la casilla.
-     - Su DisplayName en el DA queda con el estandar corporativo
-       (ejemplo: Pepito Perez Rodriguez - CUN_PLENG), con nombres y cargo en tipo titulo
-       y la sede en mayuscula sostenida.
+     - Su Nombre para mostrar (DisplayName) y CN quedan con el Nombre Completo
+       en tipo titulo (ejemplo: Pepito Perez Rodriguez), la Descripcion AD queda
+       como Cargo - SEDE (ejemplo: Operario Planta - CUN_PLENG), la Oficina toma
+       el nombre de la Sede, y el documento queda guardado en employeeID.
 
 5. Copiar Credenciales del Lote (Para Notificacion y Entrega a GH):
    - Presiona [ Copiar Credenciales del Lote ] en la barra inferior o [ Copiar Credenciales
