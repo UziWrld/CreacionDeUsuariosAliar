@@ -1,4 +1,4 @@
-<#
+﻿<#
 ========================================================================================
  APLICACIÓN DE ESCRITORIO CORPORATIVA: GESTIÓN ACTIVE DIRECTORY
  Empresa: Aliar S.A. (aliar.com.co)
@@ -245,13 +245,7 @@ function Get-TargetOUPath($ouOrCode) {
 function Get-SelectedSedeInfo {
     $text = ""
     if ($cmbSede.SelectedIndex -ge 0 -and $cmbSede.SelectedItem) {
-        $itemText = $cmbSede.SelectedItem.ToString().Trim()
-        # Usar SelectedItem si coincide con Text (o si no está escribiendo texto libre distinto)
-        if (-not $cmbSede.Text -or $cmbSede.Text.Trim() -eq $itemText) {
-            $text = $itemText
-        } else {
-            $text = $cmbSede.Text.Trim()
-        }
+        $text = $cmbSede.SelectedItem.ToString().Trim()
     } elseif ($cmbSede.Text) {
         $text = $cmbSede.Text.Trim()
     }
@@ -2546,6 +2540,19 @@ $txtSam.add_TextChanged({ Sync-AutoEmail; Update-AllOutputs })
 $txtPass.add_TextChanged({ Update-AllOutputs })
 $cmbSede.add_SelectedIndexChanged({ Sync-AutoDescription; Update-AllOutputs })
 $cmbSede.add_TextChanged({ Sync-AutoDescription; Update-AllOutputs })
+$cmbSede.add_LostFocus({
+    if ($cmbSede.SelectedIndex -lt 0 -and $cmbSede.Text.Trim()) {
+        $snap = Find-SedeConfigMatch $cmbSede.Text.Trim()
+        if ($snap) {
+            for ($i = 0; $i -lt $cmbSede.Items.Count; $i++) {
+                if ($cmbSede.Items[$i].ToString() -eq $snap.Label) {
+                    $cmbSede.SelectedIndex = $i
+                    break
+                }
+            }
+        }
+    }
+})
 $cmbArea.add_SelectedIndexChanged({ Update-AllOutputs })
 $cmbArea.add_TextChanged({ Update-AllOutputs })
 $cmbDepartment.add_SelectedIndexChanged({ Update-AllOutputs })
@@ -3459,6 +3466,10 @@ $btnExecuteDirect.add_Click({
             [System.Windows.Forms.MessageBox]::Show("Por favor completa los campos obligatorios (*) antes de aprovisionar en el DA.", "Campos Requeridos", [System.Windows.Forms.MessageBoxButtons]::OK, [System.Windows.Forms.MessageBoxIcon]::Warning)
             return
         }
+        if ($cmbSede.SelectedIndex -lt 0 -and (-not (Find-SedeConfigMatch $cmbSede.Text))) {
+            [System.Windows.Forms.MessageBox]::Show("La Sede ingresada ('$($cmbSede.Text)') no coincide con ninguna Unidad Organizativa (OU) válida en Active Directory.`nPor favor selecciona una sede de la lista.", "Sede Inválida", [System.Windows.Forms.MessageBoxButtons]::OK, [System.Windows.Forms.MessageBoxIcon]::Warning)
+            return
+        }
         
         $firstParts = @($first, $middle) | Where-Object { $_ }
         $lastParts = @($last, $secondLast) | Where-Object { $_ }
@@ -3557,7 +3568,17 @@ $btnExecuteDirect.add_Click({
                 $adParams["AccountExpirationDate"] = $expDate.AddDays(1)
             }
             
+            if ($targetOU -notlike "*OU=USUARIOS,*") {
+                throw "Ruta de OU inválida ($targetOU). Solo se permite crear usuarios dentro de OU=USUARIOS."
+            }
             New-ADUser @adParams
+            
+            try {
+                $verifyUser = Get-ADUser -Identity $sam -ErrorAction SilentlyContinue
+                if ($verifyUser -and $verifyUser.DistinguishedName) {
+                    $targetOU = ($verifyUser.DistinguishedName -replace '^CN=([^,]+|\\,)+,', '')
+                }
+            } catch {}
             
             $assignedCount = 0
             $failedGroups = @()
