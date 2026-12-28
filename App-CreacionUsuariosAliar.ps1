@@ -300,6 +300,7 @@ $global:AreasAliar = @(
     "Planta Frigorífico",
     "Jurídico",
     "Comercio Exterior",
+    "Practicante",
     "Administración",
     "Gerencia General"
 )
@@ -439,7 +440,7 @@ function Parse-AliarWorkerString($str) {
         $cedula = $matches[1]
         $resto = $matches[2].Trim()
         
-        $cargoKeywords = 'OPERARIO|AUXILIAR|ANALISTA|ASISTENTE|SUPERVISOR|COORDINADOR|JEFE|DIRECTOR|GERENTE|LIDER|TECNICO|TECNOLOGO|INGENIERO|CONDUCTOR|VETERINARIO|MEDICO|APRENDIZ|PRACTICANTE|OFICIAL|MECANICO|ELECTRICO|ADMINISTRADOR|ASESOR|AUDITOR|MERCADERISTA|VENDEDOR|CAJERO|DESPOSTADOR|CHOFER'
+        $cargoKeywords = 'OPERARIO|AUXILIAR|ANALISTA|ASISTENTE|SUPERVISOR|COORDINADOR|JEFE|DIRECTOR|GERENTE|LIDER|TECNICO|TECNOLOGO|INGENIERO|CONDUCTOR|VETERINARIO|MEDICO|APRENDIZ|PRACTICANTE|ESTUDIANTE|PASANTE|OFICIAL|MECANICO|ELECTRICO|ADMINISTRADOR|ASESOR|AUDITOR|MERCADERISTA|VENDEDOR|CAJERO|DESPOSTADOR|CHOFER'
         if ($resto -match '^(.*?)\s+((?:' + $cargoKeywords + ')\b.*)$') {
             $nombresCompletos = $matches[1].Trim()
             $cargo = $matches[2].Trim()
@@ -565,6 +566,11 @@ function Get-RoleInferredSettings($cargo) {
         $area = "Jurídico"
         $sede = "SAN_OFPP"
         $profile = "GR_Perfil_Moderadamente_Restrictivo"
+    } elseif ($c -match '\bESTUDIANTE\b|\bPASANTIA\b|\bPASANTE\b|\bAPRENDIZ\b|\bPRACTICANTE\b') {
+        $dept = "Gestión Humana"
+        $area = "Practicante"
+        $sede = "PRACTICANTE"
+        $profile = "GR_Perfil_Muy_Restrictivo"
     } elseif ($c -match '\bOPERARIO\b|\bDESPOSTE\b|\bFAENADO\b|\bEMPAQUE\b|\bPLANTA\b|\bCORTE\b') {
         $dept = "Planta Engativá"
         $area = "Producción Planta"
@@ -748,12 +754,13 @@ $tabControlLeft.TabPages.Add($tab3)
 $pnlTab1Scroll = New-Object System.Windows.Forms.Panel
 $pnlTab1Scroll.Dock = [System.Windows.Forms.DockStyle]::Fill
 $pnlTab1Scroll.AutoScroll = $true
+$pnlTab1Scroll.AutoScrollMinSize = New-Object System.Drawing.Size(650, 1280)
 $pnlTab1Scroll.Padding = New-Object System.Windows.Forms.Padding(10)
 $tab1.Controls.Add($pnlTab1Scroll)
 
 $tblTab1 = New-Object System.Windows.Forms.TableLayoutPanel
 $tblTab1.Dock = [System.Windows.Forms.DockStyle]::Fill
-$tblTab1.MinimumSize = New-Object System.Drawing.Size(650, 995)
+$tblTab1.MinimumSize = New-Object System.Drawing.Size(650, 1260)
 $tblTab1.ColumnCount = 1
 $tblTab1.RowCount = 6
 [void]$tblTab1.ColumnStyles.Add((New-Object System.Windows.Forms.ColumnStyle([System.Windows.Forms.SizeType]::Percent, 100)))
@@ -1202,29 +1209,33 @@ $tblModelo.RowCount = 1
 [void]$tblModelo.ColumnStyles.Add((New-Object System.Windows.Forms.ColumnStyle([System.Windows.Forms.SizeType]::Percent, 50)))
 $grpModelo.Controls.Add($tblModelo)
 
-$pnlModLeft = New-Object System.Windows.Forms.Panel
+$pnlModLeft = New-Object System.Windows.Forms.TableLayoutPanel
 $pnlModLeft.Dock = [System.Windows.Forms.DockStyle]::Fill
 $pnlModLeft.Padding = New-Object System.Windows.Forms.Padding(4)
+$pnlModLeft.ColumnCount = 1
+$pnlModLeft.RowCount = 3
+[void]$pnlModLeft.ColumnStyles.Add((New-Object System.Windows.Forms.ColumnStyle([System.Windows.Forms.SizeType]::Percent, 100)))
+[void]$pnlModLeft.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::Absolute, 18)))
+[void]$pnlModLeft.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::Absolute, 28)))
+[void]$pnlModLeft.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::Percent, 100)))
 $tblModelo.Controls.Add($pnlModLeft, 0, 0)
 
 $lblSearchModelo = New-Object System.Windows.Forms.Label
 $lblSearchModelo.Text = "Buscar colaborador activo en el DA (escribe nombre, apellido o usuario):"
-$lblSearchModelo.Dock = [System.Windows.Forms.DockStyle]::Top
-$lblSearchModelo.Height = 20
+$lblSearchModelo.Dock = [System.Windows.Forms.DockStyle]::Fill
 $lblSearchModelo.Font = New-Object System.Drawing.Font("Segoe UI", 8.5)
-$pnlModLeft.Controls.Add($lblSearchModelo)
+$pnlModLeft.Controls.Add($lblSearchModelo, 0, 0)
 
 $txtSearchModelo = New-Object System.Windows.Forms.TextBox
-$txtSearchModelo.Dock = [System.Windows.Forms.DockStyle]::Top
-$txtSearchModelo.Font = New-Object System.Drawing.Font("Segoe UI", 11.5)
+$txtSearchModelo.Dock = [System.Windows.Forms.DockStyle]::Fill
+$txtSearchModelo.Font = New-Object System.Drawing.Font("Segoe UI", 10.5)
 $txtSearchModelo.BorderStyle = [System.Windows.Forms.BorderStyle]::FixedSingle
-$pnlModLeft.Controls.Add($txtSearchModelo)
+$pnlModLeft.Controls.Add($txtSearchModelo, 0, 1)
 
 $lstSearchResults = New-Object System.Windows.Forms.ListBox
 $lstSearchResults.Dock = [System.Windows.Forms.DockStyle]::Fill
 $lstSearchResults.Font = New-Object System.Drawing.Font("Segoe UI", 8.5)
-$pnlModLeft.Controls.Add($lstSearchResults)
-$lstSearchResults.BringToFront()
+$pnlModLeft.Controls.Add($lstSearchResults, 0, 2)
 
 $pnlModRight = New-Object System.Windows.Forms.Panel
 $pnlModRight.Dock = [System.Windows.Forms.DockStyle]::Fill
@@ -1233,38 +1244,45 @@ $pnlModRight.BorderStyle = [System.Windows.Forms.BorderStyle]::FixedSingle
 $pnlModRight.Padding = New-Object System.Windows.Forms.Padding(8)
 $tblModelo.Controls.Add($pnlModRight, 1, 0)
 
+$tblModRightInner = New-Object System.Windows.Forms.TableLayoutPanel
+$tblModRightInner.Dock = [System.Windows.Forms.DockStyle]::Fill
+$tblModRightInner.ColumnCount = 1
+$tblModRightInner.RowCount = 4
+[void]$tblModRightInner.ColumnStyles.Add((New-Object System.Windows.Forms.ColumnStyle([System.Windows.Forms.SizeType]::Percent, 100)))
+[void]$tblModRightInner.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::Absolute, 20)))
+[void]$tblModRightInner.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::Absolute, 18)))
+[void]$tblModRightInner.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::Percent, 100)))
+[void]$tblModRightInner.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::Absolute, 30)))
+$pnlModRight.Controls.Add($tblModRightInner)
+
 $lblModeloNombre = New-Object System.Windows.Forms.Label
 $lblModeloNombre.Text = "Selecciona un usuario modelo de la lista izquierda..."
-$lblModeloNombre.Dock = [System.Windows.Forms.DockStyle]::Top
-$lblModeloNombre.Height = 22
+$lblModeloNombre.Dock = [System.Windows.Forms.DockStyle]::Fill
 $lblModeloNombre.Font = New-Object System.Drawing.Font("Segoe UI", 8.5, [System.Drawing.FontStyle]::Bold)
-$pnlModRight.Controls.Add($lblModeloNombre)
+$tblModRightInner.Controls.Add($lblModeloNombre, 0, 0)
 
 $lblModeloCount = New-Object System.Windows.Forms.Label
 $lblModeloCount.Text = "Grupos en DA: 0"
-$lblModeloCount.Dock = [System.Windows.Forms.DockStyle]::Top
-$lblModeloCount.Height = 18
+$lblModeloCount.Dock = [System.Windows.Forms.DockStyle]::Fill
 $lblModeloCount.ForeColor = [System.Drawing.Color]::FromArgb(5, 150, 105)
 $lblModeloCount.Font = New-Object System.Drawing.Font("Segoe UI", 8.5, [System.Drawing.FontStyle]::Bold)
-$pnlModRight.Controls.Add($lblModeloCount)
+$tblModRightInner.Controls.Add($lblModeloCount, 0, 1)
+
+$lstModeloGrupos = New-Object System.Windows.Forms.ListBox
+$lstModeloGrupos.Dock = [System.Windows.Forms.DockStyle]::Fill
+$lstModeloGrupos.Font = New-Object System.Drawing.Font("Segoe UI", 8)
+$tblModRightInner.Controls.Add($lstModeloGrupos, 0, 2)
 
 $btnClonarModelo = New-Object System.Windows.Forms.Button
 $btnClonarModelo.Text = "Cargar Permisos y Sede al Formulario"
-$btnClonarModelo.Dock = [System.Windows.Forms.DockStyle]::Bottom
-$btnClonarModelo.Height = 28
+$btnClonarModelo.Dock = [System.Windows.Forms.DockStyle]::Fill
 $btnClonarModelo.BackColor = [System.Drawing.Color]::FromArgb(16, 185, 129)
 $btnClonarModelo.ForeColor = [System.Drawing.Color]::White
 $btnClonarModelo.FlatStyle = [System.Windows.Forms.FlatStyle]::Flat
 $btnClonarModelo.Cursor = [System.Windows.Forms.Cursors]::Hand
 $btnClonarModelo.Font = New-Object System.Drawing.Font("Segoe UI", 8.5, [System.Drawing.FontStyle]::Bold)
 $btnClonarModelo.Enabled = $false
-$pnlModRight.Controls.Add($btnClonarModelo)
-
-$lstModeloGrupos = New-Object System.Windows.Forms.ListBox
-$lstModeloGrupos.Dock = [System.Windows.Forms.DockStyle]::Fill
-$lstModeloGrupos.Font = New-Object System.Drawing.Font("Segoe UI", 8)
-$pnlModRight.Controls.Add($lstModeloGrupos)
-$lstModeloGrupos.BringToFront()
+$tblModRightInner.Controls.Add($btnClonarModelo, 0, 3)
 
 # Tab 1 - Fila 3: Perfiles y Carpetas Departamentales (Expandible Verticalmente)
 $grpPermisos = New-Object System.Windows.Forms.GroupBox
@@ -2027,9 +2045,9 @@ $tblCardInner.Dock = [System.Windows.Forms.DockStyle]::Fill
 $tblCardInner.ColumnCount = 1
 $tblCardInner.RowCount = 6
 [void]$tblCardInner.ColumnStyles.Add((New-Object System.Windows.Forms.ColumnStyle([System.Windows.Forms.SizeType]::Percent, 100)))
-[void]$tblCardInner.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::Absolute, 26))) # Nombre para mostrar
-[void]$tblCardInner.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::Absolute, 22))) # Cuenta y Correo
-[void]$tblCardInner.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::Absolute, 54))) # Detalles AD (Desc, Oficina, Area, CC, Lider, Expira, employeeID)
+[void]$tblCardInner.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::AutoSize))) # Nombre para mostrar
+[void]$tblCardInner.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::AutoSize))) # Cuenta y Correo
+[void]$tblCardInner.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::AutoSize))) # Detalles AD
 [void]$tblCardInner.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::Absolute, 26))) # Badge
 [void]$tblCardInner.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::Absolute, 22))) # Titulo grupos
 [void]$tblCardInner.RowStyles.Add((New-Object System.Windows.Forms.RowStyle([System.Windows.Forms.SizeType]::Percent, 100))) # ListBox
@@ -2039,21 +2057,27 @@ $lblSumDisplayName = New-Object System.Windows.Forms.Label
 $lblSumDisplayName.Text = "Nombre Completo del Colaborador"
 $lblSumDisplayName.Font = New-Object System.Drawing.Font("Segoe UI", 10.5, [System.Drawing.FontStyle]::Bold)
 $lblSumDisplayName.ForeColor = [System.Drawing.Color]::FromArgb(15, 23, 42)
-$lblSumDisplayName.Dock = [System.Windows.Forms.DockStyle]::Fill
+$lblSumDisplayName.AutoSize = $true
+$lblSumDisplayName.MaximumSize = New-Object System.Drawing.Size(375, 0)
+$lblSumDisplayName.Margin = New-Object System.Windows.Forms.Padding(0, 0, 0, 4)
 $tblCardInner.Controls.Add($lblSumDisplayName, 0, 0)
 
 $lblSumUser = New-Object System.Windows.Forms.Label
 $lblSumUser.Text = "Usuario de Dominio: -"
-$lblSumUser.Font = New-Object System.Drawing.Font("Segoe UI", 9.5, [System.Drawing.FontStyle]::Bold)
+$lblSumUser.Font = New-Object System.Drawing.Font("Segoe UI", 9.0, [System.Drawing.FontStyle]::Bold)
 $lblSumUser.ForeColor = [System.Drawing.Color]::FromArgb(2, 132, 199)
-$lblSumUser.Dock = [System.Windows.Forms.DockStyle]::Fill
+$lblSumUser.AutoSize = $true
+$lblSumUser.MaximumSize = New-Object System.Drawing.Size(375, 0)
+$lblSumUser.Margin = New-Object System.Windows.Forms.Padding(0, 0, 0, 4)
 $tblCardInner.Controls.Add($lblSumUser, 0, 1)
 
 $lblSumDetails = New-Object System.Windows.Forms.Label
-$lblSumDetails.Text = "Cédula: -  |  Cargo: -  |  Dept: -"
+$lblSumDetails.Text = "Documento: -  |  Cargo: -  |  Dept: -"
 $lblSumDetails.Font = New-Object System.Drawing.Font("Segoe UI", 8.5)
 $lblSumDetails.ForeColor = [System.Drawing.Color]::FromArgb(71, 85, 105)
-$lblSumDetails.Dock = [System.Windows.Forms.DockStyle]::Fill
+$lblSumDetails.AutoSize = $true
+$lblSumDetails.MaximumSize = New-Object System.Drawing.Size(375, 0)
+$lblSumDetails.Margin = New-Object System.Windows.Forms.Padding(0, 0, 0, 6)
 $tblCardInner.Controls.Add($lblSumDetails, 0, 2)
 
 $lblSumStatusBadge = New-Object System.Windows.Forms.Label
@@ -2163,7 +2187,7 @@ function Update-AllOutputs {
         
         $mailDisplay = if ($txtEmail.Text.Trim()) { $txtEmail.Text.Trim() } else { "-" }
         if ($sam) {
-            $lblSumUser.Text = "Usuario de Dominio: $sam  |  Correo: $mailDisplay"
+            $lblSumUser.Text = "Usuario de Dominio: $sam`r`nCorreo: $mailDisplay"
             
             # Búsqueda instantánea O(1) en diccionario sin lag
             $existing = $null
